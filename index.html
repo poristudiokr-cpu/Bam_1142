@@ -332,6 +332,31 @@
   }
   .postype:active{background:#40261a}
   .postypeNote{margin:0 0 18px;text-align:center;font-size:10.5px;color:#6a635a;line-height:1.5}
+  .shareBox{margin:0 0 16px}
+  .shareRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .shareBtn{
+    display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:46px;
+    padding:11px 10px;border-radius:13px;border:1px solid #2c2c36;cursor:pointer;
+    background:#16161d;color:#e6e0d8;font-family:inherit;font-size:13px;font-weight:600;
+    letter-spacing:-.01em;line-height:1.3;text-align:center;text-decoration:none;
+    transition:background .15s, border-color .15s, transform .09s, color .15s;
+  }
+  .shareBtn[hidden]{display:none}
+  .shareBtn:active{transform:scale(.985);background:#21212b;border-color:#3f3f4d}
+  .shareBtn.x{border-color:#2a3038;background:#11151b;color:#e9f1f8}
+  .shareBtn.x:active{background:#18202a;border-color:#3b4654}
+  .shareBtn.copy.copied{border-color:#24433a;background:#0f1a17;color:#8fd0b4}
+  @media (max-width:340px){
+    .shareRow{grid-template-columns:1fr}
+  }
+  .toast{
+    position:absolute;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));z-index:95;
+    transform:translate(-50%,10px);padding:10px 17px;border-radius:999px;
+    background:#1d1d25;border:1px solid #34343f;color:#f0ebe3;font-size:12.5px;letter-spacing:.01em;
+    white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.55);
+    opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s, transform .22s, visibility .22s;
+  }
+  .toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
 
   /* ---------- image modal ---------- */
   .modal{
@@ -374,6 +399,12 @@
   }
   .sheet button.ghost{background:transparent;color:#8b847a}
   .sheet button.warn{border-color:#4a1f1c;background:#1c1211;color:#e6aaa1}
+  .copyArea{
+    display:block;width:100%;margin:0 0 12px;padding:12px;border-radius:12px;border:1px solid #2c2c36;
+    background:#0d0d12;color:#e6e0d8;font-family:inherit;font-size:13px;line-height:1.6;
+    resize:none;user-select:text;-webkit-user-select:text;
+  }
+  .copyArea:focus{outline:none;border-color:#4a4a5a}
 
   /* grain */
   .grain{
@@ -436,12 +467,22 @@
       <div class="codexHead"><span>엔딩 도감</span><b id="codexCount">1 / 3</b></div>
       <div class="codexRow" id="codexRow"></div>
     </div>
+    <div class="shareBox">
+      <div class="shareRow">
+        <a class="shareBtn x" id="shareX1" data-ending="1" target="_blank" rel="noopener noreferrer" href="https://twitter.com/intent/tweet?text=%E3%80%88%EB%B0%A4%2011%EC%8B%9C%2042%EB%B6%84%2C%20%EB%AC%B8%EA%B3%A0%EB%A6%AC%20%EA%B1%B0%EB%9E%98%E3%80%89%20%EC%83%9D%EC%A1%B4%20%EC%97%94%EB%94%A9%20%E3%80%8C%EB%AC%B8%EC%9D%84%20%EC%97%B4%EC%A7%80%20%EC%95%8A%EC%9D%80%20%EB%B0%A4%E3%80%8D%20%EB%96%B4%EB%8B%A4%3B%3B%20%EB%B0%A4%EC%97%90%20%ED%98%BC%EC%9E%90%20%ED%95%98%EB%8B%88%EA%B9%8C%20%EC%A7%84%EC%A7%9C%20%EC%86%8C%EB%A6%84%20%EB%8F%8B%EB%84%A4%20https%3A%2F%2Fporistudiokr-cpu.github.io%2FBam_1142%2F">X에 결과 공유하기</a>
+        <a class="shareBtn x" id="shareX2" data-ending="2" target="_blank" rel="noopener noreferrer" href="https://twitter.com/intent/tweet?text=%E3%80%88%EB%B0%A4%2011%EC%8B%9C%2042%EB%B6%84%2C%20%EB%AC%B8%EA%B3%A0%EB%A6%AC%20%EA%B1%B0%EB%9E%98%E3%80%89%20%EC%A7%84%EC%8B%A4%20%EC%97%94%EB%94%A9%20%E3%80%8C%EA%B7%B8%EB%8A%94%20%EB%96%A0%EB%82%98%EC%A7%80%20%EC%95%8A%EC%95%98%EB%8B%A4%E3%80%8D%20%EB%96%B4%EB%8B%A4%3B%3B%20%EB%B0%A4%EC%97%90%20%ED%98%BC%EC%9E%90%20%ED%95%98%EB%8B%88%EA%B9%8C%20%EC%A7%84%EC%A7%9C%20%EC%86%8C%EB%A6%84%20%EB%8F%8B%EB%84%A4%20https%3A%2F%2Fporistudiokr-cpu.github.io%2FBam_1142%2F" hidden>X에 결과 공유하기</a>
+        <a class="shareBtn x" id="shareX3" data-ending="3" target="_blank" rel="noopener noreferrer" href="https://twitter.com/intent/tweet?text=%E3%80%88%EB%B0%A4%2011%EC%8B%9C%2042%EB%B6%84%2C%20%EB%AC%B8%EA%B3%A0%EB%A6%AC%20%EA%B1%B0%EB%9E%98%E3%80%89%20%EB%B0%B0%EB%93%9C%20%EC%97%94%EB%94%A9%20%E3%80%8C%EC%95%84%EC%B9%A8%207%EC%8B%9C%2012%EB%B6%84%E3%80%8D%20%EB%96%B4%EB%8B%A4%3B%3B%20%EB%B0%A4%EC%97%90%20%ED%98%BC%EC%9E%90%20%ED%95%98%EB%8B%88%EA%B9%8C%20%EC%A7%84%EC%A7%9C%20%EC%86%8C%EB%A6%84%20%EB%8F%8B%EB%84%A4%20https%3A%2F%2Fporistudiokr-cpu.github.io%2FBam_1142%2F" hidden>X에 결과 공유하기</a>
+        <button class="shareBtn copy" id="copyBtn" type="button">결과 문구 복사</button>
+      </div>
+    </div>
     <a class="postype" href="https://www.postype.com/@night1142/post/23908934" target="_blank" rel="noopener noreferrer">📖 첫 번째 피해자 기록 &amp; 비하인드 읽기 (포스타입)</a>
     <p class="postypeNote">이 게임의 시작이 된 첫 번째 거래자 기록 · 1,000원</p>
     <button class="again" id="againBtn">처음부터 다시하기</button>
     <button class="toTitle" id="toTitleBtn">표지로 돌아가기</button>
   </div>
 </div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="modal" id="imgModal">
   <figure>
@@ -458,6 +499,17 @@
     <div class="btns">
       <button class="ghost" id="cfCancel">계속하기</button>
       <button class="warn" id="cfOk">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="confirm" id="copySheet">
+  <div class="sheet">
+    <h3>결과 문구 직접 복사</h3>
+    <p>아래 문구를 길게 눌러 전체 선택한 뒤 복사해 주세요.</p>
+    <textarea class="copyArea" id="copyText" readonly rows="4" aria-label="공유 문구"></textarea>
+    <div class="btns">
+      <button id="copySheetClose">닫기</button>
     </div>
   </div>
 </div>
@@ -1311,6 +1363,7 @@
       badge: '생존 · 문을 열지 않은 밤',
       badgeClass: 'b1',
       short: '문을 열지 않은 밤',
+      share: '〈밤 11시 42분, 문고리 거래〉 생존 엔딩 「문을 열지 않은 밤」 떴다;; 밤에 혼자 하니까 진짜 소름 돋네 https://poristudiokr-cpu.github.io/Bam_1142/',
       sub: '2026.12.17 23:42 → 23:56',
       body: [
         '112 출동까지 7분. 경찰 두 명이 복도 끝과 계단참, 옥상 문을 확인했지만 문 앞에는 아무도 없었습니다. 비상계단 문은 반쯤 열려 있었고, 그 구간은 CCTV가 비추지 않는다고 했습니다.',
@@ -1326,6 +1379,7 @@
       badge: '진실 · 문 앞의 판매자',
       badgeClass: 'b2',
       short: '그는 떠나지 않았다',
+      share: '〈밤 11시 42분, 문고리 거래〉 진실 엔딩 「그는 떠나지 않았다」 떴다;; 밤에 혼자 하니까 진짜 소름 돋네 https://poristudiokr-cpu.github.io/Bam_1142/',
       sub: '2026.12.17 23:42 → 23:58',
       body: [
         '경찰이 도착했을 때 복도에는 아무도 없었습니다. 비상계단 문이 반쯤 열려 있었고, 그 너머는 CCTV 사각지대였습니다.',
@@ -1340,6 +1394,7 @@
       badge: '배드 · 문 안쪽의 스피커',
       badgeClass: 'b3',
       short: '아침 7시 12분',
+      share: '〈밤 11시 42분, 문고리 거래〉 배드 엔딩 「아침 7시 12분」 떴다;; 밤에 혼자 하니까 진짜 소름 돋네 https://poristudiokr-cpu.github.io/Bam_1142/',
       sub: '2026.12.17 23:42 → 12.18 07:13',
       body: [
         '물소리를 뚫고 방에서 소리가 났습니다. "띠링, 블루투스 연결되었습니다."',
@@ -1493,6 +1548,89 @@
 
   /* ================= 엔딩 ================= */
   var KEYS = { 1: 'doorhandle_ending_1', 2: 'doorhandle_ending_2', 3: 'doorhandle_ending_3' };
+  var currentEnding = 0;
+  var copyResetTimer = null;
+  var toastTimer = null;
+
+  function showToast(msg){
+    var t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 1800);
+  }
+
+  function resetCopyBtn(){
+    var btn = document.getElementById('copyBtn');
+    if (!btn) return;
+    clearTimeout(copyResetTimer);
+    btn.classList.remove('copied');
+    btn.textContent = '결과 문구 복사';
+  }
+
+  function updateShareLinks(n){
+    var links = document.querySelectorAll('.shareBtn.x');
+    for (var i = 0; i < links.length; i++){
+      links[i].hidden = links[i].getAttribute('data-ending') !== String(n);
+    }
+    resetCopyBtn();
+  }
+
+  function copyShareText(text){
+    var btn = document.getElementById('copyBtn');
+    function done(ok){
+      if (!ok){
+        openCopySheet(text);
+        return;
+      }
+      showToast('복사됨!');
+      if (!btn) return;
+      btn.classList.add('copied');
+      btn.textContent = '복사됨!';
+      clearTimeout(copyResetTimer);
+      copyResetTimer = setTimeout(function(){
+        btn.classList.remove('copied');
+        btn.textContent = '결과 문구 복사';
+      }, 1800);
+    }
+    function fallback(){
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch(e){ ok = false; }
+        document.body.removeChild(ta);
+        done(!!ok);
+      } catch(e){ done(false); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function openCopySheet(text){
+    var sheet = document.getElementById('copySheet');
+    var ta = document.getElementById('copyText');
+    if (!sheet || !ta) return;
+    ta.value = text;
+    sheet.classList.add('show');
+    try { ta.focus(); ta.select(); } catch(e){}
+  }
+
+  function closeCopySheet(){
+    var sheet = document.getElementById('copySheet');
+    if (sheet) sheet.classList.remove('show');
+  }
 
   function hasEnding(n){
     try { return !!localStorage.getItem(KEYS[n]); } catch(e){ return false; }
@@ -1530,6 +1668,11 @@
 
   function showEnding(n){
     var e = endings[n];
+    currentEnding = n;
+    updateShareLinks(n);
+    var tt = document.getElementById('toast');
+    if (tt) tt.classList.remove('show');
+    closeCopySheet();
     saveEnding(n);
     document.getElementById('endTag').textContent = e.tag;
     var badge = document.getElementById('endBadge');
@@ -1577,6 +1720,7 @@
     elTitle.style.opacity = '0';
     elTitle.style.visibility = 'hidden';
     elEnding.classList.remove('show');
+    closeCopySheet();
     playScene('s1');
   }
 
@@ -1597,6 +1741,15 @@
     renderTitleCodex();
     elTitle.style.opacity = '1';
     elTitle.style.visibility = 'visible';
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    var e = endings[currentEnding];
+    if (e && e.share) copyShareText(e.share);
+  });
+  document.getElementById('copySheetClose').addEventListener('click', closeCopySheet);
+  document.getElementById('copySheet').addEventListener('click', function(e){
+    if (e.target === this) closeCopySheet();
   });
 
   /* 대화 닫기 확인 */
