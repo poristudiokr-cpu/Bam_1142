@@ -2,7 +2,7 @@
 
 중고거래 채팅으로 시작하는 심야 메신저 공포 게임입니다.
 
-▶ 플레이: **https://poristudiokr-cpu.github.io/night1142/**
+▶ 플레이: **https://poristudiokr-cpu.github.io/Bam_1142/**
 
 - 정적 HTML/CSS/JS 한 장(`index.html`)과 사진 2장으로만 만들었습니다. 서버·외부 라이브러리 없음.
 - 이어폰 착용을 권장합니다. (Web Audio로 실시간 합성한 수신음·저음·심장박동·노크·문소리)
