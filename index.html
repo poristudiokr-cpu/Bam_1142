@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>🕯️ 밤 11시 42분, 문고리 거래</title>
+<style>
+  :root{
+    --bg:#07070a;
+    --room:#101014;
+    --panel:#16161c;
+    --panel-2:#1e1e26;
+    --line:#26262f;
+    --ink:#eae6df;
+    --ink-dim:#a49d94;
+    --ink-faint:#6c655d;
+    --mine:#3b2417;
+    --mine-ink:#f5e9dd;
+    --ember:#e0783d;
+    --ember-soft:#8a4a26;
+    --cold:#7d8f9c;
+    --danger:#c9463a;
+    --mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:Pretendard, system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    font-size:15px;line-height:1.5;overscroll-behavior:none;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit}
+
+  #stage{height:100dvh;display:flex;justify-content:center;align-items:stretch}
+
+  #phone{
+    position:relative;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;
+    background:
+      radial-gradient(120% 60% at 50% 0%, #1a1512 0%, #0d0d11 55%, #08080b 100%);
+    transition:transform .08s;
+  }
+  #phone.shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97) both}
+  @keyframes shake{
+    10%,90%{transform:translate3d(-1px,0,0)}
+    20%,80%{transform:translate3d(2px,0,0)}
+    30%,50%,70%{transform:translate3d(-3px,0,0)}
+    40%,60%{transform:translate3d(3px,0,0)}
+  }
+
+  @media (min-width:560px){
+    #stage{align-items:center;padding:22px;
+      background:radial-gradient(900px 500px at 50% 0%, #1b1310 0%, #07070a 62%)}
+    #phone{
+      width:430px;max-width:430px;height:min(900px, calc(100dvh - 44px));
+      border-radius:32px;
+      box-shadow:0 40px 90px rgba(0,0,0,.75), 0 0 0 1px #22222a, inset 0 0 90px rgba(0,0,0,.55);
+    }
+  }
+
+  /* ---------- header ---------- */
+  .head{
+    position:relative;flex:0 0 auto;display:flex;align-items:center;gap:10px;
+    padding:calc(10px + env(safe-area-inset-top)) 14px 12px;
+    background:rgba(15,15,19,.86);backdrop-filter:blur(12px);
+    border-bottom:1px solid #1c1c23;z-index:5;
+  }
+  .back{
+    width:32px;height:32px;flex:0 0 auto;border:0;border-radius:10px;background:transparent;
+    color:var(--ink-dim);font-size:20px;line-height:1;cursor:pointer;
+  }
+  .back:active{background:#1c1c23}
+  .who{flex:1;min-width:0}
+  .name{
+    font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .name.glitch{animation:glitchText .9s steps(2,end) both}
+  @keyframes glitchText{
+    0%{opacity:1;transform:translateX(0)}
+    10%{opacity:.4;transform:translateX(-3px)}
+    22%{opacity:1;transform:translateX(2px)}
+    34%{opacity:.2;transform:translateX(-1px)}
+    46%{opacity:1;transform:translateX(0)}
+    60%{opacity:.5}
+    100%{opacity:1}
+  }
+  .meta{display:flex;align-items:baseline;gap:6px;margin-top:2px}
+  .tempLabel{font-size:10.5px;color:var(--ink-faint);letter-spacing:.02em}
+  .temp{
+    font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.02em;
+    color:var(--ember);transition:color .8s;
+  }
+  .temp.cool{color:#c98a5f}
+  .temp.cold{color:var(--cold)}
+  .temp.dead{color:#8c8c96;letter-spacing:.14em}
+  .mute{
+    width:34px;height:34px;flex:0 0 auto;border:1px solid #2a2a33;border-radius:11px;
+    background:#15151b;color:var(--ink-dim);font-size:14px;cursor:pointer;
+  }
+  .mute:active{background:#22222b}
+  .gauge{
+    position:absolute;left:0;right:0;bottom:-1px;height:1.5px;background:#1c1c23;overflow:hidden;
+  }
+  .gauge i{
+    display:block;height:100%;width:91%;background:linear-gradient(90deg,#8a4a26,var(--ember));
+    transition:width 1.4s cubic-bezier(.4,0,.2,1), background 1.4s;
+  }
+  .gauge i.cold{background:linear-gradient(90deg,#2c3a44,var(--cold))}
+  .gauge i.dead{width:0% !important}
+
+  /* ---------- chat ---------- */
+  #chat{
+    flex:1;min-height:0;overflow-y:auto;padding:16px 14px 10px;
+    display:flex;flex-direction:column;gap:0;scrollbar-width:none;
+    background-image:
+      radial-gradient(60% 40% at 50% 0%, rgba(224,120,61,.05), transparent 70%);
+    -webkit-mask-image:linear-gradient(180deg, transparent 0, #000 18px);
+    mask-image:linear-gradient(180deg, transparent 0, #000 18px);
+  }
+  #chat::-webkit-scrollbar{display:none}
+
+  .daydiv{margin:6px 0 14px;text-align:center}
+  .daydiv span{
+    display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;
+    color:#8a837a;background:#15151b;border:1px solid #22222a;border-radius:999px;padding:5px 11px;
+  }
+  .sys{
+    margin:7px 0;text-align:center;font-size:11.5px;color:#7b746b;line-height:1.55;
+    padding:0 14px;animation:rise .34s ease both;
+  }
+  .sys.mono{font-family:var(--mono);font-size:10.5px;letter-spacing:.03em;color:#645d55}
+  .hint{
+    margin:9px 0 3px;text-align:center;font-size:10.5px;color:#5d564e;
+  }
+  .sys.big{
+    margin:18px 0;font-size:17px;line-height:1.6;font-weight:600;letter-spacing:-.01em;
+    color:#ffd9c0;text-shadow:0 0 20px rgba(224,120,61,.38);
+  }
+
+  .row{display:flex;margin:3px 0;animation:rise .28s ease both}
+  .row.them{justify-content:flex-start}
+  .row.me{justify-content:flex-end;align-items:flex-end;gap:5px}
+  @keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+
+  .bubble{
+    max-width:76%;padding:9px 13px;border-radius:16px;font-size:14.5px;line-height:1.5;
+    word-break:break-word;white-space:pre-wrap;
+  }
+  .bubble.them{
+    background:var(--panel-2);color:var(--ink);border-bottom-left-radius:5px;
+    box-shadow:0 1px 0 rgba(255,255,255,.03) inset;
+  }
+  .bubble.me{
+    background:var(--mine);color:var(--mine-ink);border-bottom-right-radius:5px;
+    box-shadow:0 2px 10px rgba(0,0,0,.25);
+  }
+  .row.me.sysrow{justify-content:flex-end}
+
+  .unread{
+    font-family:var(--mono);font-size:10px;color:var(--ember);opacity:.9;
+    margin-bottom:4px;transition:opacity .45s;letter-spacing:-.02em;
+  }
+  .unread.gone{opacity:0}
+
+  .bubble.img{padding:4px;background:var(--panel-2);border-radius:16px;border-bottom-left-radius:5px;max-width:70%;line-height:0}
+  .bubble.img .ph{position:relative;border-radius:12px;overflow:hidden;background:#0b0b0e}
+  .bubble.img img{display:block;width:100%;height:auto;filter:saturate(.82) contrast(1.04) brightness(.94)}
+  .bubble.img .cap{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:7px 7px 5px;font-size:10.5px;line-height:1.3;color:#8b847b;
+  }
+  .bubble.img .cap b{font-weight:500;font-family:var(--mono);font-size:9.5px;color:#6f6860;letter-spacing:.04em}
+  .bubble.img:active .ph{filter:brightness(1.15)}
+
+  .typing .bubble{padding:12px 14px;display:flex;gap:4px;align-items:center}
+  .typing i{
+    width:5px;height:5px;border-radius:50%;background:#77706a;display:block;
+    animation:dot 1.15s infinite ease-in-out;
+  }
+  .typing i:nth-child(2){animation-delay:.16s}
+  .typing i:nth-child(3){animation-delay:.32s}
+  @keyframes dot{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+
+  .loc{
+    display:flex;align-items:center;gap:9px;margin:6px 0;padding:9px 11px;
+    background:var(--panel);border:1px solid #23232b;border-radius:12px;animation:rise .3s ease both;
+  }
+  .loc .pin{
+    width:26px;height:26px;flex:0 0 auto;border-radius:50%;background:#241a15;color:var(--ember);
+    display:flex;align-items:center;justify-content:center;font-size:12px;
+  }
+  .loc .txt{min-width:0}
+  .loc .txt b{display:block;font-size:12.5px;font-weight:500;color:#cfc8bf}
+  .loc .txt span{font-family:var(--mono);font-size:10px;color:#6f6860;letter-spacing:.02em}
+
+  /* ---------- choices ---------- */
+  #choices{
+    flex:0 0 auto;display:flex;flex-direction:column;gap:8px;
+    padding:12px 12px calc(12px + env(safe-area-inset-bottom));
+    background:#0a0a0d;
+    border-top:1px solid #191920;
+  }
+  .choiceLabel{
+    font-size:10.5px;letter-spacing:.04em;color:#6a635a;
+    text-align:center;margin:0 0 2px;
+  }
+  .choice{
+    width:100%;text-align:left;padding:13px 15px;border-radius:14px;cursor:pointer;
+    background:#191922;border:1px solid #30303c;color:var(--ink);font-size:14px;line-height:1.4;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    animation:rise .32s ease both;
+    transition:transform .09s, border-color .2s, background .2s;
+  }
+  .choice .chev{color:#7d6d5e;font-size:18px;line-height:1;flex:0 0 auto}
+  .choice:active{transform:scale(.985);background:#20202b;border-color:#3f3f4d}
+  .choice.danger{background:#1b1211;border-color:#452019;color:#eab2a8}
+  .choice.danger .chev{color:#8a4a40}
+  .choice.danger:active{background:#231614;border-color:#5d2a21}
+
+  /* ---------- title ---------- */
+  .title{
+    position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;
+    justify-content:flex-end;padding:0 26px calc(34px + env(safe-area-inset-bottom));
+    background:#07070a;overflow:hidden;transition:opacity .5s, visibility .5s;
+  }
+  .title .bg{
+    position:absolute;inset:0;
+    background:url('photo_hallway.png') center 50%/cover no-repeat;
+    filter:brightness(.62) contrast(1.04) saturate(.8) blur(.5px);
+    transform:scale(1.06);animation:breath 14s ease-in-out infinite alternate;
+  }
+  @keyframes breath{from{transform:scale(1.06) translateY(0)}to{transform:scale(1.12) translateY(-8px)}}
+  .title .veil{
+    position:absolute;inset:0;
+    background:
+      radial-gradient(72% 52% at 50% 28%, rgba(0,0,0,0) 0%, rgba(6,6,9,.55) 62%, #060609 100%),
+      linear-gradient(180deg, rgba(6,6,9,.42) 0%, rgba(6,6,9,.14) 32%, rgba(6,6,9,.86) 72%, #060609 100%);
+  }
+  .title .inner{position:relative;z-index:2}
+  .candle{
+    font-size:26px;line-height:1;margin-bottom:14px;display:inline-block;
+    filter:drop-shadow(0 0 14px rgba(224,120,61,.55));
+    animation:flicker 3.6s ease-in-out infinite;
+  }
+  @keyframes flicker{
+    0%,100%{opacity:1;transform:scale(1) rotate(0)}
+    38%{opacity:.86;transform:scale(.97) rotate(-2deg)}
+    55%{opacity:.95}
+    70%{opacity:.8;transform:scale(1.02) rotate(1deg)}
+  }
+  .title h1{
+    margin:0 0 12px;font-size:30px;line-height:1.28;letter-spacing:-.03em;font-weight:700;
+    color:#f2ece4;text-shadow:0 2px 26px rgba(0,0,0,.8);
+  }
+  .title h1 em{font-style:normal;color:var(--ember)}
+  .title .tag{
+    margin:0 0 22px;font-size:12.5px;line-height:1.7;color:#a49d94;
+  }
+  .title .tag span{font-family:var(--mono);font-size:10.5px;color:#7a736b;display:block;margin-top:6px}
+  #startBtn{
+    width:100%;padding:16px;border-radius:15px;border:1px solid #4a2a1b;cursor:pointer;
+    background:linear-gradient(180deg,#4a2a19,#301b10);color:#f6e3d4;font-size:15px;font-weight:600;
+    letter-spacing:-.01em;box-shadow:0 10px 30px rgba(224,120,61,.14), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  #startBtn:active{transform:scale(.99);background:#3b2214}
+  .tip{margin:12px 0 0;text-align:center;font-size:10.5px;color:#635d55}
+  .codexMini{display:flex;gap:7px;margin:0 0 20px}
+  .codexMini .slot{
+    flex:1;border:1px solid #23232b;border-radius:10px;padding:8px 6px;text-align:center;
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.02em;color:#575149;background:rgba(20,20,25,.6);
+  }
+  .codexMini .slot.got{color:#d9b79a;border-color:#3d2a1e;background:rgba(58,36,23,.5)}
+
+  /* ---------- ending ---------- */
+  .ending{
+    position:absolute;inset:0;z-index:60;overflow-y:auto;
+    background:
+      radial-gradient(80% 50% at 50% 0%, #1a1210 0%, #08080b 62%, #050507 100%);
+    opacity:0;visibility:hidden;transition:opacity .7s ease, visibility .7s;
+    padding:calc(30px + env(safe-area-inset-top)) 22px calc(30px + env(safe-area-inset-bottom));
+  }
+  .ending.show{opacity:1;visibility:visible}
+  .ending .inner{max-width:420px;margin:0 auto}
+  .endTag{
+    font-family:var(--mono);font-size:11px;letter-spacing:.32em;color:#7d736a;margin-bottom:14px;
+  }
+  .endBadge{
+    display:inline-block;padding:5px 11px;border-radius:999px;font-size:11px;letter-spacing:.02em;
+    border:1px solid #2c2c36;color:#bdb6ac;margin-bottom:16px;
+  }
+  .endBadge.b1{border-color:#24433a;color:#8fd0b4;background:#0f1a17}
+  .endBadge.b2{border-color:#3a2d4c;color:#c9b2e4;background:#161122}
+  .endBadge.b3{border-color:#4a1f1c;color:#e39b91;background:#1a0f0e}
+  .ending h2{
+    margin:0 0 6px;font-size:26px;line-height:1.3;letter-spacing:-.03em;font-weight:700;color:#f3ece4;
+  }
+  .endSub{font-family:var(--mono);font-size:10.5px;color:#6a635b;letter-spacing:.05em;margin-bottom:22px}
+  .endBody{font-size:14px;line-height:1.85;color:#c3bcb2;white-space:pre-wrap;margin-bottom:26px}
+  .endBody .quiet{color:#8b847a}
+  .codex{border-top:1px solid #1e1e26;padding-top:16px;margin-bottom:22px}
+  .codexHead{
+    display:flex;justify-content:space-between;align-items:baseline;
+    font-size:12px;color:#8b847a;margin-bottom:10px;
+  }
+  .codexHead b{font-family:var(--mono);font-size:12px;color:var(--ember);font-weight:600;letter-spacing:.06em}
+  .codexRow{display:flex;flex-direction:column;gap:6px}
+  .slotRow{
+    display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;
+    background:#111116;border:1px solid #1f1f27;font-size:12px;color:#6c655d;
+  }
+  .slotRow .num{font-family:var(--mono);font-size:10px;color:#4f4942;letter-spacing:.06em}
+  .slotRow.got{background:#16110e;border-color:#3a271c;color:#dcc0a8}
+  .slotRow.got .num{color:var(--ember)}
+  .slotRow.cur{border-color:#5a3323;box-shadow:0 0 0 1px rgba(224,120,61,.18) inset}
+  .again{
+    width:100%;padding:15px;border-radius:14px;border:1px solid #33333f;cursor:pointer;
+    background:#181820;color:#e6e0d8;font-size:14.5px;font-weight:600;margin-bottom:10px;
+  }
+  .again:active{background:#21212b}
+  .toTitle{
+    width:100%;padding:13px;border-radius:14px;border:1px solid #22222a;cursor:pointer;
+    background:transparent;color:#8b847a;font-size:13px;
+  }
+  .postype{
+    display:flex;align-items:center;justify-content:center;gap:7px;width:100%;
+    padding:14px 12px;margin:0 0 10px;border-radius:14px;text-decoration:none;
+    border:1px solid #4a2a1b;background:linear-gradient(180deg,#3b2317,#241610);
+    color:#f4d9c5;font-size:13.5px;font-weight:600;letter-spacing:-.01em;text-align:center;
+    box-shadow:0 8px 24px rgba(224,120,61,.10), inset 0 1px 0 rgba(255,255,255,.05);
+    line-height:1.45;
+  }
+  .postype:active{background:#40261a}
+  .postypeNote{margin:0 0 18px;text-align:center;font-size:10.5px;color:#6a635a;line-height:1.5}
+
+  /* ---------- image modal ---------- */
+  .modal{
+    position:absolute;inset:0;z-index:80;background:rgba(4,4,6,.96);
+    display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;
+    padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
+    opacity:0;visibility:hidden;transition:opacity .25s, visibility .25s;
+  }
+  .modal.show{opacity:1;visibility:visible}
+  .modal figure{margin:0;max-height:78%;display:flex;flex-direction:column;gap:10px}
+  .modal img{
+    max-width:100%;max-height:70vh;border-radius:8px;object-fit:contain;
+    box-shadow:0 20px 60px rgba(0,0,0,.9);
+  }
+  .modal figcaption{
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;color:#8b847a;text-align:center;
+  }
+  .mclose{
+    padding:11px 30px;border-radius:12px;border:1px solid #2c2c36;background:#15151b;
+    color:#cfc8bf;font-size:13px;cursor:pointer;
+  }
+
+  /* ---------- confirm ---------- */
+  .confirm{
+    position:absolute;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;
+    background:rgba(4,4,6,.72);opacity:0;visibility:hidden;transition:opacity .22s, visibility .22s;
+    padding:18px 18px calc(18px + env(safe-area-inset-bottom));
+  }
+  .confirm.show{opacity:1;visibility:visible}
+  .sheet{
+    width:100%;max-width:400px;background:#14141a;border:1px solid #26262f;border-radius:20px;
+    padding:20px 18px 16px;
+  }
+  .sheet h3{margin:0 0 6px;font-size:15px;font-weight:600;color:#eae6df}
+  .sheet p{margin:0 0 16px;font-size:12.5px;color:#8b847a;line-height:1.6}
+  .sheet .btns{display:flex;gap:8px}
+  .sheet button{
+    flex:1;padding:12px;border-radius:12px;font-size:13.5px;cursor:pointer;border:1px solid #2c2c36;
+    background:#1b1b23;color:#ddd7ce;
+  }
+  .sheet button.ghost{background:transparent;color:#8b847a}
+  .sheet button.warn{border-color:#4a1f1c;background:#1c1211;color:#e6aaa1}
+
+  /* grain */
+  .grain{
+    position:absolute;inset:0;z-index:35;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='.55'/></svg>");
+  }
+  .vignette{
+    position:absolute;inset:0;z-index:34;pointer-events:none;
+    box-shadow:inset 0 0 120px 40px rgba(0,0,0,.55);
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="phone">
+    <header class="head">
+      <button class="back" id="backBtn" aria-label="대화 닫기">‹</button>
+      <div class="who">
+        <div class="name" id="peerName">당근이웃</div>
+        <div class="meta">
+          <span class="tempLabel">매너온도</span>
+          <span class="temp" id="tempVal">36.5℃</span>
+        </div>
+      </div>
+      <button class="mute" id="muteBtn" aria-label="소리 켜기/끄기">🔊</button>
+      <div class="gauge"><i id="gaugeFill"></i></div>
+    </header>
+
+    <main id="chat" aria-live="polite"></main>
+    <div id="choices"></div>
+
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+<div class="title" id="titleScreen">
+  <div class="bg" aria-hidden="true"></div>
+  <div class="veil" aria-hidden="true"></div>
+  <div class="inner">
+    <div class="candle" aria-hidden="true">🕯️</div>
+    <h1>밤 11시 42분,<br><em>문고리</em> 거래</h1>
+    <p class="tag">
+      5,000원에 산 미니 블루투스 스피커를 받으러 왔습니다.<br>
+      판매자는 현관문 문고리에 걸어뒀다고 합니다.
+      <span>이어폰 착용을 권장합니다 · 약 10분</span>
+    </p>
+    <div class="codexMini" id="titleCodex"></div>
+    <button id="startBtn">대화 열기</button>
+    <p class="tip">화면을 탭하면 대사가 빨라집니다</p>
+  </div>
+</div>
+
+<div class="ending" id="endingScreen">
+  <div class="inner">
+    <div class="endTag" id="endTag">ENDING 01</div>
+    <div class="endBadge" id="endBadge">생존</div>
+    <h2 id="endTitle">문을 열지 않은 밤</h2>
+    <div class="endSub" id="endSub">2026.12.17 23:42 → 23:56</div>
+    <div class="endBody" id="endBody"></div>
+    <div class="codex">
+      <div class="codexHead"><span>엔딩 도감</span><b id="codexCount">1 / 3</b></div>
+      <div class="codexRow" id="codexRow"></div>
+    </div>
+    <a class="postype" href="https://www.postype.com/@night1142/post/23908934" target="_blank" rel="noopener noreferrer">📖 첫 번째 피해자 기록 &amp; 비하인드 읽기 (포스타입)</a>
+    <p class="postypeNote">이 게임의 시작이 된 첫 번째 거래자 기록 · 1,000원</p>
+    <button class="again" id="againBtn">처음부터 다시하기</button>
+    <button class="toTitle" id="toTitleBtn">표지로 돌아가기</button>
+  </div>
+</div>
+
+<div class="modal" id="imgModal">
+  <figure>
+    <img id="modalImg" alt="복도 사진 크게 보기">
+    <figcaption id="modalCap"></figcaption>
+  </figure>
+  <button class="mclose" id="modalClose">닫기</button>
+</div>
+
+<div class="confirm" id="confirmSheet">
+  <div class="sheet">
+    <h3>대화를 닫을까요?</h3>
+    <p>지금까지 모은 엔딩은 저장됩니다. 다시 열면 처음부터 시작합니다.</p>
+    <div class="btns">
+      <button class="ghost" id="cfCancel">계속하기</button>
+      <button class="warn" id="cfOk">닫기</button>
+    </div>
+  </div>
+</div>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ================= 요소 ================= */
+  var elChat    = document.getElementById('chat');
+  var elChoices = document.getElementById('choices');
+  var elPhone   = document.getElementById('phone');
+  var elTemp    = document.getElementById('tempVal');
+  var elGauge   = document.getElementById('gaugeFill');
+  var elName    = document.getElementById('peerName');
+  var elMute    = document.getElementById('muteBtn');
+  var elTitle   = document.getElementById('titleScreen');
+  var elEnding  = document.getElementById('endingScreen');
+  var elModal   = document.getElementById('imgModal');
+  var elModalImg= document.getElementById('modalImg');
+  var elModalCap= document.getElementById('modalCap');
+  var elConfirm = document.getElementById('confirmSheet');
+
+  var IMG_HALL = 'photo_hallway.png';
+  var IMG_PEEP = 'photo_peephole.png';
+
+  var state = { flags: {} };
+  var running = 0;
+  var fast = false;
+
+  function sleep(ms){
+    ms = fast ? Math.min(ms, 150) : ms;
+    return new Promise(function(r){ setTimeout(r, ms); });
+  }
+
+  /* ================= 사운드 ================= */
+  var Sound = {
+    ctx: null, master: null, drone: null, droneGain: null, hbTimer: null,
+    muted: false, tension: 1, started: false,
+
+    init: function(){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;                      // AudioContext 없으면 조용히 동작
+      if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+      try {
+        this.ctx = new AC();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = this.muted ? 0 : 0.9;
+        this.master.connect(this.ctx.destination);
+        this.startDrone();
+        this.startHeart();
+        this.started = true;
+      } catch(e){ this.ctx = null; }
+    },
+
+    noise: function(){
+      if (this._nb) return this._nb;
+      var sr = this.ctx.sampleRate;
+      var len = Math.floor(sr * 1.6);
+      var buf = this.ctx.createBuffer(1, len, sr);
+      var d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      this._nb = buf;
+      return buf;
+    },
+
+    startDrone: function(){
+      var t = this.ctx.currentTime;
+      var g = this.ctx.createGain();
+      g.gain.value = 0.0;
+      var lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 240;
+      var o1 = this.ctx.createOscillator();
+      o1.type = 'sine'; o1.frequency.value = 46;
+      var o2 = this.ctx.createOscillator();
+      o2.type = 'sine'; o2.frequency.value = 46.7;
+      var o3 = this.ctx.createOscillator();
+      o3.type = 'triangle'; o3.frequency.value = 92;
+      var g3 = this.ctx.createGain(); g3.gain.value = 0.25;
+      o1.connect(lp); o2.connect(lp); o3.connect(g3); g3.connect(lp);
+      lp.connect(g); g.connect(this.master);
+      o1.start(t); o2.start(t); o3.start(t);
+      var lfo = this.ctx.createOscillator();
+      lfo.frequency.value = 0.06;
+      var lg = this.ctx.createGain(); lg.gain.value = 70;
+      lfo.connect(lg); lg.connect(lp.frequency); lfo.start(t);
+      this.drone = { g: g };
+      this.droneGain = g;
+      g.gain.linearRampToValueAtTime(0.10, t + 3);
+    },
+
+    setTension: function(level){
+      this.tension = level;
+      if (!this.ctx || !this.droneGain) return;
+      this.droneGain.gain.linearRampToValueAtTime(0.045 + level * 0.028, this.ctx.currentTime + 2.5);
+      this.startHeart();
+    },
+
+    startHeart: function(){
+      if (!this.ctx) return;
+      if (this.hbTimer) clearInterval(this.hbTimer);
+      var self = this;
+      if (this.tension < 2) { this.hbTimer = null; return; }
+      var period = this.tension >= 3 ? 860 : 1180;
+      this.hbTimer = setInterval(function(){ self.thump(0.05 + self.tension * 0.008); }, period);
+    },
+
+    thump: function(vol){
+      if (!this.ctx) return;
+      var t = this.ctx.currentTime;
+      var o = this.ctx.createOscillator();
+      var g = this.ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(64, t);
+      o.frequency.exponentialRampToValueAtTime(34, t + 0.16);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 0.30);
+      o.connect(g); g.connect(this.master);
+      o.start(t); o.stop(t + 0.33);
+      var o2 = this.ctx.createOscillator();
+      var g2 = this.ctx.createGain();
+      o2.type = 'sine';
+      o2.frequency.setValueAtTime(58, t + 0.24);
+      o2.frequency.exponentialRampToValueAtTime(32, t + 0.40);
+      g2.gain.setValueAtTime(0, t + 0.24);
+      g2.gain.linearRampToValueAtTime(vol * 0.7, t + 0.255);
+      g2.gain.exponentialRampToValueAtTime(0.0008, t + 0.52);
+      o2.connect(g2); g2.connect(this.master);
+      o2.start(t + 0.24); o2.stop(t + 0.55);
+    },
+
+    blip: function(){
+      if (!this.ctx) return;
+      var t = this.ctx.currentTime;
+      var o = this.ctx.createOscillator();
+      var g = this.ctx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(1180, t);
+      o.frequency.exponentialRampToValueAtTime(760, t + 0.055);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.075, t + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 0.10);
+      o.connect(g); g.connect(this.master);
+      o.start(t); o.stop(t + 0.12);
+      var o2 = this.ctx.createOscillator();
+      var g2 = this.ctx.createGain();
+      o2.type = 'sine';
+      o2.frequency.setValueAtTime(1560, t + 0.03);
+      g2.gain.setValueAtTime(0, t + 0.03);
+      g2.gain.linearRampToValueAtTime(0.035, t + 0.035);
+      g2.gain.exponentialRampToValueAtTime(0.0006, t + 0.11);
+      o2.connect(g2); g2.connect(this.master);
+      o2.start(t + 0.03); o2.stop(t + 0.13);
+    },
+
+    knock: function(){
+      if (!this.ctx) return;
+      var self = this;
+      [0, 0.42, 0.86].forEach(function(d, i){
+        var t = self.ctx.currentTime + d;
+        var src = self.ctx.createBufferSource();
+        src.buffer = self.noise();
+        var lp = self.ctx.createBiquadFilter();
+        lp.type = 'lowpass'; lp.frequency.value = 420;
+        var g = self.ctx.createGain();
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(i === 2 ? 0.32 : 0.24, t + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.16);
+        src.connect(lp); lp.connect(g); g.connect(self.master);
+        src.start(t); src.stop(t + 0.2);
+
+        var o = self.ctx.createOscillator();
+        var og = self.ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(112, t);
+        o.frequency.exponentialRampToValueAtTime(58, t + 0.10);
+        og.gain.setValueAtTime(0, t);
+        og.gain.linearRampToValueAtTime(0.20, t + 0.006);
+        og.gain.exponentialRampToValueAtTime(0.0008, t + 0.19);
+        o.connect(og); og.connect(self.master);
+        o.start(t); o.stop(t + 0.22);
+      });
+    },
+
+    scratch: function(){
+      if (!this.ctx) return;
+      var self = this;
+      [0, 0.19, 0.4, 0.58].forEach(function(d, i){
+        var t = self.ctx.currentTime + d;
+        var src = self.ctx.createBufferSource();
+        src.buffer = self.noise();
+        var bp = self.ctx.createBiquadFilter();
+        bp.type = 'bandpass'; bp.frequency.value = 1500 + i * 260; bp.Q.value = 6;
+        var g = self.ctx.createGain();
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.05, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0005, t + 0.11);
+        src.connect(bp); bp.connect(g); g.connect(self.master);
+        src.start(t); src.stop(t + 0.14);
+      });
+    },
+
+    handle: function(){
+      if (!this.ctx) return;
+      var t = this.ctx.currentTime;
+      var src = this.ctx.createBufferSource();
+      src.buffer = this.noise();
+      var bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass'; bp.frequency.value = 780; bp.Q.value = 3.2;
+      var g = this.ctx.createGain();
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.045, t + 0.10);
+      g.gain.linearRampToValueAtTime(0.02, t + 0.55);
+      g.gain.exponentialRampToValueAtTime(0.0005, t + 1.0);
+      src.connect(bp); bp.connect(g); g.connect(this.master);
+      src.start(t); src.stop(t + 1.05);
+      var o = this.ctx.createOscillator();
+      var og = this.ctx.createGain();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(150, t);
+      o.frequency.linearRampToValueAtTime(96, t + 0.9);
+      var lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500;
+      og.gain.setValueAtTime(0, t);
+      og.gain.linearRampToValueAtTime(0.012, t + 0.2);
+      og.gain.exponentialRampToValueAtTime(0.0004, t + 1.0);
+      o.connect(lp); lp.connect(og); og.connect(this.master);
+      o.start(t); o.stop(t + 1.05);
+    },
+
+    door: function(){
+      if (!this.ctx) return;
+      var t = this.ctx.currentTime;
+      var src = this.ctx.createBufferSource();
+      src.buffer = this.noise();
+      var bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass'; bp.Q.value = 2.4;
+      bp.frequency.setValueAtTime(300, t);
+      bp.frequency.linearRampToValueAtTime(1100, t + 1.1);
+      var g = this.ctx.createGain();
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.05, t + 0.3);
+      g.gain.linearRampToValueAtTime(0.02, t + 1.2);
+      g.gain.exponentialRampToValueAtTime(0.0005, t + 1.6);
+      src.connect(bp); bp.connect(g); g.connect(this.master);
+      src.start(t); src.stop(t + 1.7);
+      var o = this.ctx.createOscillator();
+      var og = this.ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(230, t);
+      o.frequency.exponentialRampToValueAtTime(120, t + 0.5);
+      og.gain.setValueAtTime(0, t);
+      og.gain.linearRampToValueAtTime(0.05, t + 0.02);
+      og.gain.exponentialRampToValueAtTime(0.0005, t + 0.5);
+      o.connect(og); og.connect(this.master);
+      o.start(t); o.stop(t + 0.55);
+    },
+
+    boom: function(kind){
+      if (!this.ctx) return;
+      var t = this.ctx.currentTime;
+      var o = this.ctx.createOscillator();
+      var g = this.ctx.createGain();
+      o.type = 'sine';
+      var f0 = kind === 3 ? 48 : 62;
+      o.frequency.setValueAtTime(f0, t);
+      o.frequency.exponentialRampToValueAtTime(26, t + 2.4);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.22, t + 0.5);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 3.2);
+      o.connect(g); g.connect(this.master);
+      o.start(t); o.stop(t + 3.3);
+    },
+
+    pairChime: function(){
+      if (!this.ctx) return;
+      var self = this;
+      var t = this.ctx.currentTime;
+      [[1046.5, 0], [1568, 0.17]].forEach(function(p){
+        var o = self.ctx.createOscillator();
+        var g = self.ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(p[0], t + p[1]);
+        g.gain.setValueAtTime(0, t + p[1]);
+        g.gain.linearRampToValueAtTime(0.10, t + p[1] + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + p[1] + 0.44);
+        o.connect(g); g.connect(self.master);
+        o.start(t + p[1]); o.stop(t + p[1] + 0.48);
+      });
+    },
+
+    toggleMute: function(){
+      this.muted = !this.muted;
+      if (this.master) this.master.gain.setTargetAtTime(this.muted ? 0 : 0.9, this.ctx.currentTime, 0.05);
+      elMute.textContent = this.muted ? '🔇' : '🔊';
+    }
+  };
+
+  function buzz(pattern){
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch(e){}
+  }
+
+  /* ================= 렌더 ================= */
+  function atBottom(){ return elChat.scrollHeight - elChat.scrollTop - elChat.clientHeight < 130; }
+  function toBottom(force){
+    if (!force && !atBottom()) return;
+    requestAnimationFrame(function(){ elChat.scrollTop = elChat.scrollHeight; });
+  }
+  function push(node){
+    elChat.appendChild(node);
+    toBottom(true);
+  }
+
+  function makeTime(text){
+    var d = document.createElement('div');
+    d.className = 'daydiv';
+    var s = document.createElement('span');
+    s.textContent = text;
+    d.appendChild(s);
+    return d;
+  }
+
+  function makeSys(text, mono){
+    var d = document.createElement('div');
+    d.className = 'sys' + (mono ? ' mono' : '');
+    d.textContent = text;
+    return d;
+  }
+
+  function makeBig(text){
+    var d = document.createElement('div');
+    d.className = 'sys big';
+    d.textContent = text;
+    return d;
+  }
+
+  function makeHint(text){
+    var d = document.createElement('div');
+    d.className = 'hint';
+    d.textContent = text;
+    return d;
+  }
+
+  function makeThem(text){
+    var row = document.createElement('div');
+    row.className = 'row them';
+    var b = document.createElement('div');
+    b.className = 'bubble them';
+    b.textContent = text;
+    row.appendChild(b);
+    return row;
+  }
+
+  function makeMe(text, unread){
+    var row = document.createElement('div');
+    row.className = 'row me';
+    if (unread !== false) {
+      var u = document.createElement('span');
+      u.className = 'unread';
+      u.textContent = '1';
+      row.appendChild(u);
+      setTimeout(function(){ u.classList.add('gone'); }, 520);
+      setTimeout(function(){ if (u.parentNode) u.parentNode.removeChild(u); }, 1100);
+    }
+    var b = document.createElement('div');
+    b.className = 'bubble me';
+    b.textContent = text;
+    row.appendChild(b);
+    return row;
+  }
+
+  function makeImg(src, cap, notify){
+    var row = document.createElement('div');
+    row.className = 'row them';
+    var b = document.createElement('div');
+    b.className = 'bubble img';
+    var ph = document.createElement('div');
+    ph.className = 'ph';
+    var img = document.createElement('img');
+    img.src = src;
+    img.alt = '복도 사진';
+    img.loading = 'eager';
+    ph.appendChild(img);
+    b.appendChild(ph);
+    var c = document.createElement('div');
+    c.className = 'cap';
+    var t = document.createElement('span');
+    t.textContent = cap || '사진';
+    var m = document.createElement('b');
+    m.textContent = '탭해서 크게';
+    c.appendChild(t); c.appendChild(m);
+    b.appendChild(c);
+    b.addEventListener('click', function(){ openModal(src, cap); });
+    row.appendChild(b);
+    return row;
+  }
+
+  function makeLoc(place){
+    var d = document.createElement('div');
+    d.className = 'loc';
+    var pin = document.createElement('div');
+    pin.className = 'pin';
+    pin.textContent = '📍';
+    var t = document.createElement('div');
+    t.className = 'txt';
+    var b = document.createElement('b');
+    b.textContent = place.split('·')[0].trim();
+    var s = document.createElement('span');
+    s.textContent = place.split('·')[1] ? place.split('·')[1].trim() : '현재 위치';
+    t.appendChild(b); t.appendChild(s);
+    d.appendChild(pin); d.appendChild(t);
+    return d;
+  }
+
+  function typingRow(){
+    var row = document.createElement('div');
+    row.className = 'row them typing';
+    var b = document.createElement('div');
+    b.className = 'bubble them';
+    b.setAttribute('aria-label', '상대방이 입력 중');
+    for (var i = 0; i < 3; i++) b.appendChild(document.createElement('i'));
+    row.appendChild(b);
+    return row;
+  }
+
+  /* ================= 헤더 ================= */
+  function setTemp(v){
+    if (v === 'unknown' || v === null) {
+      elTemp.textContent = '알 수 없음';
+      elTemp.className = 'temp dead';
+      elGauge.className = 'dead';
+      elGauge.style.width = '0%';
+      return;
+    }
+    elTemp.textContent = v.toFixed(1) + '℃';
+    elTemp.className = 'temp' + (v < 20 ? ' cold' : (v < 30 ? ' cool' : ''));
+    elGauge.className = v < 20 ? 'cold' : '';
+    elGauge.style.width = Math.max(4, Math.min(100, (v / 40) * 100)) + '%';
+  }
+
+  function setTensionForTemp(v){
+    if (v === 'unknown') { Sound.setTension(3); return; }
+    if (v >= 30) Sound.setTension(1);
+    else if (v >= 20) Sound.setTension(2);
+    else Sound.setTension(3);
+  }
+
+  function glitchName(){
+    elName.classList.add('glitch');
+    var keep = elName.textContent;
+    setTimeout(function(){ elName.textContent = '알 수 없음'; }, 120);
+    setTimeout(function(){ elName.textContent = keep; elName.classList.remove('glitch'); }, 1400);
+  }
+
+  /* ================= 이미지 모달 ================= */
+  function openModal(src, cap){
+    elModalImg.src = src;
+    elModalCap.textContent = cap || '';
+    elModal.classList.add('show');
+  }
+  function closeModal(){ elModal.classList.remove('show'); }
+  elModal.addEventListener('click', function(e){
+    if (e.target === elModal || e.target === elModalImg || e.target.closest('.mclose')) closeModal();
+  });
+
+  /* ================= 스토리 ================= */
+  var BRANCH3 = [
+    { t: '저 사람, 지금도 거기 있는 거예요?', next: 's3i' },
+    { t: '사진 속 계단 쪽을 확대해서 본다', next: 's3h', flag: 'zoom' },
+    { t: '불 끄고 조용히 있는다', next: 's3q' }
+  ];
+
+  var scenes = {
+    s1: {
+      temp: 36.5,
+      steps: [
+        { time: '2026년 12월 17일 목요일 밤 11:42' },
+        { sys: '이사 정리 급처 · 미니 블루투스 스피커 · 5,000원', mono: true },
+        { them: '안녕하세요! 늦은 시간 죄송해요 :)' },
+        { them: '블루투스 스피커요, 상자째로 뽁뽁이에 싸서 담았어요' },
+        { sys: '두 시간 전, 판매자에게 호수를 알려주고 문 앞에 두기로 했습니다' },
+        { them: '현관문 문고리에 걸어뒀습니다' },
+        { them: '근데요...' },
+        { them: '뒤에 서 계신 분이 바로 가져가실 줄 알았는데, 안 들어가시네요?', pause: 650 }
+      ],
+      choices: [
+        { t: '뒤에 누구 없는데요?', next: 's2a' },
+        { t: '지금 저희 집 앞에 계세요?', next: 's2b' }
+      ]
+    },
+
+    s2a: {
+      steps: [
+        { them: '네?' },
+        { them: '방금 찍은 사진 보내드릴게요' },
+        { img: IMG_HALL, cap: '오늘 밤 11시 40분', notify: true },
+        { them: '보이세요? 계단 쪽에' },
+        { them: '제가 사진 찍고 내려올 때부터 저기 서 계셨어요', pause: 700 },
+        { hint: '사진을 탭하면 크게 볼 수 있어요' }
+      ],
+      choices: BRANCH3
+    },
+
+    s2b: {
+      steps: [
+        { them: '아니요, 방금 걸어두고 바로 내려왔어요' },
+        { them: '근데 내려가면서 한 장 찍어봤는데요' },
+        { them: '계단 쪽에 누가 서 계세요' },
+        { them: '저분이 바로 들어가실 줄 알았는데' },
+        { them: '...사진 보내드릴게요' },
+        { img: IMG_HALL, cap: '오늘 밤 11시 40분', notify: true },
+        { hint: '사진을 탭하면 크게 볼 수 있어요' }
+      ],
+      choices: BRANCH3
+    },
+
+    s3i: {
+      steps: [
+        { them: '네. 아까부터 한 번도 안 움직였어요' },
+        { them: '제가 나올 때 한 번 더 봤는데도, 그대로 서 계셨어요' },
+        { sys: '사진이 찍힌 시각은 밤 11시 40분입니다' },
+        { sys: '1킬로미터 떨어진 집에서, 사진 속 사람이 아직 그 자리에 있는지 알 수는 없습니다', pause: 1100 },
+        { them: '저 지금 집이에요. 진짜예요' },
+        { loc: '판매자 위치 · 11시 44분 기준 1.1km' },
+        { sys: '집에 있다고 하면서, 복도에 서 있는 사람이 움직였는지 아닌지를 말하고 있습니다', pause: 1200, mono: true },
+        { sys: '거실 불을 켜 둔 채, 현관 쪽으로 걸어 나갔습니다' }
+      ],
+      next: 's4light'
+    },
+
+    s3h: {
+      steps: [
+        { sys: '복도 사진을 저장해서 밝기를 끝까지 올렸습니다' },
+        { sys: '계단참 옆, 402호 문 앞에 이삿짐 상자가 쌓여 있습니다' },
+        { sys: '402호는 지난주에 이사를 나갔습니다' },
+        { sys: '사람처럼 보였던 건 상자와, 그 위에 걸린 비닐이었습니다', pause: 1000 },
+        { them: '아직 거기 서 있네요' },
+        { sys: '사진 속 시각은 밤 11시 40분. 봉투는 이미 문고리에 걸려 있습니다' },
+        { sys: '플래시가 봉투를 정면으로 때리고 있습니다', pause: 800 },
+        { sys: '이 사진은 엘리베이터에서 찍은 게 아닙니다. 현관문 바로 앞에서 찍었습니다', pause: 1200 },
+        { sys: '사진을 찍은 사람은, 4분 전까지 이 문 앞에 있었습니다' },
+        { sys: '거실 불을 켜 둔 채, 현관 쪽으로 확인하러 일어났습니다' }
+      ],
+      next: 's4light'
+    },
+
+    s3q: {
+      steps: [
+        { sys: '불을 끄고, 문에서 가장 먼 곳에 앉았습니다' },
+        { sys: '1분. 복도에서 아무 소리도 나지 않습니다' },
+        { sys: '2분. 냉장고 돌아가는 소리만 들립니다' },
+        { them: '저기요' },
+        { them: '불 끄셨어요?' },
+        { sys: '1분 전까지 문 아래 틈으로 새어 나오던 거실 불빛이 사라졌습니다' },
+        { sys: '그 불빛을 보고 있었다는 뜻입니다', pause: 1000 },
+        { them: '안에 계신 거 맞죠?' },
+        { sys: '문고리에 걸린 봉투가 문에 부딪히는 소리가 났습니다' },
+        { sys: '도어락이 잠겼는지 확인하러, 현관 쪽으로 걸어갔습니다' }
+      ],
+      next: 's4light'
+    },
+
+    s4light: {
+      steps: [
+        { time: '2026년 12월 17일 목요일 밤 11시 45분' },
+        { sys: '현관 자동 센서등이 켜졌습니다' },
+        { sys: '문 아래 틈으로 노란 불빛이 복도로 새어 나갔습니다' },
+        { wait: 900 },
+        { them: '방금 현관 불 켜졌네요.' },
+        { them: '지금 문 앞이시죠?', pause: 1400 },
+        { them: '문 안 열어보셔도 돼요. 그냥 확인만 하게요' },
+        { sys: '외시경 쪽으로 다가갔습니다' },
+        { img: IMG_PEEP, cap: '외시경 너머 · 밤 11시 45분' },
+        { sys: '렌즈 바로 앞에 얼굴이 있었습니다' },
+        { sys: '눈이 마주쳤습니다. 피하지 않았습니다', pause: 1100 },
+        { sfx: 'handle' },
+        { sys: '문고리가 아주 천천히 아래로 꺾였다가, 제자리로 돌아갔습니다' },
+        { temp: 19.2 },
+        { sys: '매너온도는 신고가 쌓이면 떨어집니다. 지금 이 사람의 온도가 떨어지고 있습니다', mono: true }
+      ],
+      choices: [
+        { t: '당신 지금 문 앞이죠', next: 's4a' },
+        { t: '아무 말 없이 문에서 물러난다', next: 's4b' },
+        { t: '문을 연다', next: 's6', danger: true }
+      ]
+    },
+
+    s4a: {
+      steps: [
+        { me: '당신 지금 문 앞이죠' },
+        { me: '현관 불 켜진 것도, 방금 문고리 돌아간 것도, 다 보셨겠네요' },
+        { them: '...' },
+        { them: '그거 저 아니에요' },
+        { them: '저 지금 집에 있어요' },
+        { sys: '상대방이 입력 중입니다', pause: 2100, mono: true },
+        { them: '스피커가 마음에 안 드시면, 제가 다시 갖다 드릴게요' },
+        { them: '문 열어주시면 설명해 드릴게요' },
+        { sys: '현관 불빛이 문틈에 남아 있습니다. 휴대폰 화면만 밝습니다' }
+      ],
+      next: 's4choice'
+    },
+
+    s4b: {
+      steps: [
+        { sys: '문에서 물러나 벽에 등을 붙였습니다' },
+        { sys: '현관 센서등이 30초 뒤 저절로 꺼졌습니다' },
+        { sys: '문틈의 불빛도 같이 사라졌습니다' },
+        { them: '불 꺼졌네요' },
+        { them: '안에 계신 거 맞죠?' },
+        { sys: '복도 쪽에서 손톱으로 문을 긁는 소리가 났습니다' },
+        { sfx: 'scratch' },
+        { them: '자고 계세요?' },
+        { them: '스피커 아직 안 가져가셨잖아요' }
+      ],
+      next: 's4choice'
+    },
+
+    s4choice: {
+      temp: 19.2,
+      steps: [
+        { time: '2026년 12월 17일 목요일 밤 11시 47분' },
+        { sys: '손이 떨렸습니다. 지금 할 수 있는 걸 골라야 합니다' }
+      ],
+      choices: [
+        { t: '112에 문자로 조용히 신고한다', next: 's5_112' },
+        { t: '경비실 인터폰으로 바로 알린다', next: 's5_guard' },
+        { t: '문을 연다', next: 's6', danger: true }
+      ]
+    },
+
+    s5_112: {
+      steps: [
+        { sys: '화면 밝기를 낮추고 112 문자 신고를 보냈습니다. 위치 포함' },
+        { sys: '접수 완료. 출동까지 약 7분', mono: true },
+        { flag: 'reported' },
+        { them: '답이 없네요' },
+        { them: '지금 어디에 전화라도 하시는 중이에요?' },
+        { them: '그럴 필요 없는데' },
+        { them: '저 그냥 물건 두고 간 사람인데요' }
+      ],
+      next: 's5'
+    },
+
+    s5_guard: {
+      steps: [
+        { sys: '벽에 붙은 인터폰 경비실 버튼을 눌렀습니다' },
+        { sys: '신호음만 길게 울리고 받지 않습니다', mono: true },
+        { them: '경비 아저씨 오늘 조기 퇴근하셨어요' },
+        { them: '제가 올라올 때 봤거든요' },
+        { sys: '그 말은, 이 사람이 오늘 이 건물에 올라왔다는 뜻입니다', pause: 1200, mono: true },
+        { sys: '그리고 아직 이 건물 안에 있다는 뜻입니다', pause: 1200, mono: true },
+        { sys: '결국 화면 밝기를 낮추고 112 문자 신고를 보냈습니다. 위치 포함' },
+        { sys: '접수 완료. 출동까지 약 7분', mono: true },
+        { flag: 'reported' }
+      ],
+      next: 's5'
+    },
+
+    s5: {
+      temp: 19.2,
+      steps: [
+        { sys: '문 밖에서 누군가 문에 손바닥을 대고 기대는 소리가 났습니다' },
+        { sys: '발소리가 비상계단 쪽으로 멀어졌다가, 멈췄습니다' },
+        { sys: '비상계단 철문이 아주 조용히 열렸다가 닫혔습니다' },
+        { them: '문 열어주세요' },
+        { them: '스피커 아직 안 가져가셨잖아요' }
+      ],
+      choices: [
+        { t: '판매자의 말에서 모순을 하나씩 짚는다', next: 's6t' },
+        { t: '답하지 않고, 화면을 캡처해 둔 채 기다린다', next: 's6s' },
+        { t: '문을 열고 봉투만 가져온다', next: 's6', danger: true }
+      ]
+    },
+
+    s6t: {
+      steps: [
+        { me: '하나만 물어볼게요' },
+        { me: '현관 불은 문틈으로만 보여요' },
+        { me: '복도 끝에서도, 계단에서도 그 불빛은 안 보여요' },
+        { me: '그걸 보셨다는 건, 방금 이 문 앞에 있었다는 뜻이에요' },
+        { them: '...' },
+        { them: '네' },
+        { them: '제가 봤어요' },
+        { me: '사진도 그렇죠' },
+        { me: '플래시가 봉투를 정면으로 때리고 있어요' },
+        { me: '엘리베이터나 계단에서 찍은 사진이 아니에요. 문 바로 앞에서 찍었어요' },
+        { if: function(s){ return !!s.flags.zoom; }, me: '계단에 서 있던 사람도 없어요. 402호 이삿짐 상자와 비닐이었어요' },
+        { me: '그런데 왜 뒤에 사람이 서 있다고 했어요?' },
+        { them: '그건' },
+        { them: '사실대로 말하면' },
+        { them: '문을 안 열 거잖아요' },
+        { sys: '상대방이 입력 중입니다', pause: 1900, mono: true },
+        { them: '한 번만 열어주세요' },
+        { them: '얼굴만 보여드리고 갈게요' },
+        { glitch: true },
+        { wait: 600 },
+        { sys: '112 출동까지 1분', mono: true },
+        { sys: '복도에서 여러 사람의 발소리와, 경찰입니다, 하는 소리가 들렸습니다' },
+        { sys: '문 앞의 발소리가 비상계단 쪽으로 빠르게 멀어졌습니다', pause: 1200 },
+        { sys: '비상계단 철문이 크게 열렸다가 닫혔습니다' }
+      ],
+      next: 's7t'
+    },
+
+    s7t: {
+      steps: [
+        { time: '2026년 12월 17일 목요일 밤 11시 54분' },
+        { sys: '경찰 두 명이 복도에 도착했습니다' },
+        { sys: '계단참과 옥상 문을 확인했지만, 아무도 없었습니다' },
+        { sys: '비상계단은 CCTV가 비추지 않는 구간이라고 했습니다' },
+        { sys: '문고리에 걸린 봉투를 조심스럽게 내려서 열었습니다' },
+        { sys: '봉투 안에 스피커 상자가 들어 있었습니다. 사진에 있던 그 물건이었습니다' },
+        { sys: '상자 뚜껑 안쪽에 볼펜으로 눌러 쓴 한 줄이 있었습니다' },
+        { sys: '"충전해서 써 보세요. 소리 좋아요."' },
+        { sys: '스피커 아래에 인화 사진 한 장이 깔려 있었습니다' },
+        { sys: '며칠 전 아침, 내가 현관문을 잠그고 나서는 뒷모습이었습니다', pause: 1400 },
+        { sys: '사진 뒷면에도 볼펜으로 눌러 쓴 한 줄이 있었습니다' },
+        { sys: '"늦게 와서 죄송해요. 이번엔 문 앞에서 봬요."', pause: 1200 },
+        { sys: '경찰은 상자와 사진을 증거로 가져갔습니다' },
+        { wait: 700 },
+        { time: '2026년 12월 18일 금요일 새벽 1시 12분' },
+        { sys: '경찰이 돌아간 뒤, 신고 전에 캡처해 둔 판매자 프로필을 열었습니다' },
+        { sys: '앱에서 이 계정을 찾아보니, 탈퇴한 사용자로 표시됩니다' },
+        { temp: 'unknown' },
+        { glitch: true },
+        { wait: 500 },
+        { sys: '미니 가습기 · 5,000원 · 11월 21일 밤 문고리 거래 · 후기 있음', mono: true },
+        { sys: '스탠드 조명 · 5,000원 · 11월 28일 밤 문고리 거래 · 후기 있음', mono: true },
+        { sys: '접이식 건조대 · 5,000원 · 12월 5일 밤 문고리 거래 · 후기 있음', mono: true },
+        { sys: '미니 블루투스 스피커 · 5,000원 · 12월 17일 밤 문고리 거래 · 후기 없음', mono: true, pause: 1200 },
+        { sys: '네 건 모두, 서로 다른 동네의 서로 다른 원룸이었습니다' },
+        { sys: '후기를 남긴 세 사람은 마지막 거래 다음 날부터 이 앱에 들어오지 않았습니다', pause: 1400 }
+      ],
+      ending: 2
+    },
+
+    s6s: {
+      steps: [
+        { sys: '화면을 캡처했습니다. 대화, 프로필, 복도 사진까지 전부' },
+        { sys: '답하지 않은 채, 불을 끄고 문에서 떨어진 곳에 앉아 있습니다' },
+        { them: '여보세요' },
+        { them: '듣고 있죠' },
+        { them: '숨소리 들려요' },
+        { wait: 1500 },
+        { sys: '6분 뒤, 복도에서 발소리가 들렸습니다' },
+        { sys: '경찰입니다. 안에 계세요?' },
+        { sys: '문 앞에 서 있던 사람은 이미 없었습니다' },
+        { sys: '비상계단 문이 반쯤 열려 있었다고 합니다' },
+        { sys: '문고리에 걸린 봉투를 조심스럽게 내려서 열었습니다' },
+        { sys: '봉투 안에 스피커 상자가 들어 있었습니다. 사진에 있던 그 물건이었습니다' },
+        { sys: '상자 뚜껑 안쪽에 볼펜으로 눌러 쓴 한 줄이 있었습니다' },
+        { sys: '"충전해서 써 보세요. 소리 좋아요."' },
+        { sys: '스피커 아래에 인화 사진 한 장이 깔려 있었습니다' },
+        { sys: '며칠 전 아침, 내가 현관문을 잠그고 나서는 뒷모습이었습니다', pause: 1400 },
+        { sys: '경찰은 상자와 사진을 증거로 가져갔습니다' },
+        { wait: 700 },
+        { time: '2026년 12월 18일 금요일 새벽 1시 12분' },
+        { sys: '신고 전에 캡처해 둔 판매자 프로필을 다시 열었습니다' },
+        { sys: '앱에서 이 계정을 찾아보니, 탈퇴한 사용자로 표시됩니다' },
+        { temp: 'unknown' },
+        { glitch: true },
+        { wait: 500 },
+        { sys: '미니 가습기 · 5,000원 · 11월 21일 밤 문고리 거래 · 후기 있음', mono: true },
+        { sys: '스탠드 조명 · 5,000원 · 11월 28일 밤 문고리 거래 · 후기 있음', mono: true },
+        { sys: '접이식 건조대 · 5,000원 · 12월 5일 밤 문고리 거래 · 후기 있음', mono: true },
+        { sys: '미니 블루투스 스피커 · 5,000원 · 12월 17일 밤 문고리 거래 · 후기 없음', mono: true, pause: 1200 },
+        { sys: '네 건 모두, 서로 다른 동네의 서로 다른 원룸이었습니다' },
+        { sys: '후기를 남긴 세 사람은 마지막 거래 다음 날부터 이 앱에 들어오지 않았습니다', pause: 1400 }
+      ],
+      ending: 1
+    },
+
+    s6: {
+      steps: [
+        { time: '2026년 12월 17일 목요일 밤 11시 49분' },
+        { sys: '현관문 쪽으로 다가갑니다' },
+        { sys: '도어락을 눌렀습니다' },
+        { sys: '삐 - 삑' },
+        { sys: '잠금 해제' },
+        { sfx: 'door' },
+        { sys: '문을 열었습니다' },
+        { sys: '문 여는 소리에, 비상계단 쪽에서 발소리가 급히 물러났습니다' },
+        { sys: '복도에는 아무도 없습니다' },
+        { sys: '외시경에서 본 얼굴은, 거기 없습니다' },
+        { sys: '계단참도, 엘리베이터 앞도 비어 있습니다' },
+        { sys: '비상계단 문이 반쯤 열려 있습니다. 그 너머는 어둡습니다' },
+        { sys: '문 밖으로 나가지 않았습니다' },
+        { sys: '문틀 안에서 손만 내밀어, 문고리에 걸린 봉투를 안으로 끌어당겼습니다' },
+        { sys: '종이 상자 하나 무게였습니다' },
+        { sfx: 'door' },
+        { sys: '문을 닫고, 두 번 잠갔습니다' },
+        { if: function(s){ return !s.flags.reported; }, sys: '화면 밝기를 낮추고 112 문자 신고를 보냈습니다. 위치 포함' },
+        { if: function(s){ return !s.flags.reported; }, sys: '접수 완료. 출동까지 약 7분', mono: true },
+        { if: function(s){ return !!s.flags.reported; }, sys: '신고는 이미 접수되어 있었습니다. 출동까지 얼마 남지 않았습니다', mono: true },
+        { wait: 900 },
+        { sys: '문을 두드리는 소리와 함께, 경찰입니다, 하는 소리가 들렸습니다' },
+        { sys: '경찰 두 명이 복도 끝과 계단참, 옥상 문을 확인했습니다' },
+        { sys: '문 앞에는 아무도 없었습니다. 비상계단 문은 반쯤 열려 있었습니다' },
+        { sys: '그 구간은 CCTV가 비추지 않는다고 했습니다' },
+        { sys: '경찰이 장갑을 끼고 봉투를 열었습니다' },
+        { sys: '봉투 안에 스피커 상자가 들어 있었습니다. 사진에 있던 그 물건이었습니다' },
+        { sys: '뚜껑을 열자, 스피커가 뽁뽁이에 싸인 채로 나왔습니다' },
+        { sys: '상자 뚜껑 안쪽에 볼펜으로 눌러 쓴 한 줄이 있었습니다' },
+        { sys: '"충전해서 써 보세요. 소리 좋아요."' },
+        { sys: '경찰은 그걸 한참 보다가 물었습니다. "이 스피커, 받으실 거예요?"' },
+        { sys: '대답하지 못했습니다' },
+        { sys: '경찰은 상자를 다시 싸서 현관 신발장 위에 올려두고 돌아갔습니다' },
+        { sys: '문단속 잘하라는 말을 세 번 했습니다' },
+        { time: '2026년 12월 17일 목요일 밤 11시 58분' },
+        { sys: '경찰이 돌아간 뒤, 상자를 다시 열었습니다' },
+        { sys: '뽁뽁이를 걷어내자, 그 아래에 인화 사진 한 장이 깔려 있었습니다' },
+        { sys: '며칠 전 아침, 내가 현관문을 잠그고 나서는 뒷모습이었습니다', pause: 1400 },
+        { sys: '버리지 못했습니다. 경찰이 아무 일도 아니라고 했고, 값을 낸 적도 없고, 상자 안에는 내 물건이 들어 있었으니까요' },
+        { wait: 800 },
+        { time: '2026년 12월 18일 금요일 아침 7시 06분' },
+        { sys: '스피커를 경찰서에 가져가려고, 충전기에 꽂아 두었습니다' },
+        { sys: '켜지는지만 확인하려고 전원을 켰습니다. 연결은 하지 않았습니다' },
+        { sys: '폰은 욕실로 들고 갔습니다. 씻으면서 음악을 듣는 습관 때문입니다' },
+        { sys: '블루투스는 꺼져 있었습니다' },
+        { sys: '샴푸를 헹구는데, 방에서 소리가 났습니다' },
+        { big: '띠링, 블루투스 연결되었습니다' },
+        { sfx: 'pair' },
+        { sys: '수도꼭지를 잠갔습니다. 물이 떨어지는 소리만 남았습니다' },
+        { sys: '욕실 문은 반쯤 열려 있었고, 거기서 책상까지 세 걸음입니다' },
+        { sys: '스피커 앞면에 파란 불이 들어와 있었습니다' },
+        { sys: '연결됐다는 표시입니다', pause: 1100 },
+        { sys: '내 폰은 욕실에 있습니다. 화면에는 음악 앱이 떠 있고, 블루투스는 꺼져 있습니다' },
+        { sys: '내 폰은 이 스피커와 한 번도 연결된 적이 없습니다' },
+        { sys: '초기화되지 않은 채로 내 방에 들어온 이 스피커가 기억하는 폰은, 이 물건을 팔던 사람의 폰 하나뿐입니다', pause: 1400 },
+        { sys: '블루투스는 10미터 안이면 벽 하나쯤은 통과합니다' },
+        { sys: '현관문 두께와 복도 폭을 다 합쳐도 3미터가 안 됩니다', pause: 1200 },
+        { sys: '그 폰이, 지금 문 밖에 있습니다', pause: 1600 },
+        { sys: '1분쯤 뒤, 파란 불이 꺼졌습니다' },
+        { sys: '연결이 끊긴 게 아니라, 누군가 걸어서 멀어졌다는 뜻입니다', pause: 1200 },
+        { sys: '앱을 열었습니다. 채팅방 위쪽 이름이 탈퇴한 사용자로 바뀌어 있었습니다' },
+        { temp: 'unknown' },
+        { glitch: true },
+        { wait: 600 }
+      ],
+      ending: 3
+    }
+  };
+
+  var endings = {
+    1: {
+      tag: 'ENDING 01',
+      badge: '생존 · 문을 열지 않은 밤',
+      badgeClass: 'b1',
+      short: '문을 열지 않은 밤',
+      sub: '2026.12.17 23:42 → 23:56',
+      body: [
+        '112 출동까지 7분. 경찰 두 명이 복도 끝과 계단참, 옥상 문을 확인했지만 문 앞에는 아무도 없었습니다. 비상계단 문은 반쯤 열려 있었고, 그 구간은 CCTV가 비추지 않는다고 했습니다.',
+        '문고리에 걸린 봉투는 경찰이 장갑을 끼고 열었습니다. 안에는 스피커 상자가 들어 있었습니다. 상자 뚜껑 안쪽에 볼펜으로 눌러 쓴 한 줄이 있었습니다. "충전해서 써 보세요. 소리 좋아요." 스피커 아래에서는 인화 사진 한 장이 나왔습니다. 며칠 전 아침, 내가 현관문을 잠그고 나서는 뒷모습이었습니다.',
+        '경찰은 상자와 사진을 증거로 가져갔습니다. 복도에 쌓여 있던 402호 이삿짐 상자도 그때 확인했습니다. 사진 속 계단에 사람처럼 보이던 것은 그 상자와 비닐이었습니다.',
+        '경찰이 돌아간 뒤, 신고 전에 캡처해 둔 판매자 프로필을 다시 열었습니다.\n미니 가습기 5,000원 · 11월 21일 밤\n스탠드 조명 5,000원 · 11월 28일 밤\n접이식 건조대 5,000원 · 12월 5일 밤\n미니 블루투스 스피커 5,000원 · 12월 17일 밤',
+        '네 건 모두 밤 11시가 넘은 문고리 거래였습니다. 네 번째, 내 거래의 후기만 비어 있었습니다. 후기를 남긴 세 사람은 마지막 거래 다음 날부터 이 앱에 들어오지 않았습니다.',
+        '나는 지금도 집에 들어가기 전에, 문고리에 아무것도 걸려 있지 않은지 먼저 봅니다.'
+      ]
+    },
+    2: {
+      tag: 'ENDING 02',
+      badge: '진실 · 문 앞의 판매자',
+      badgeClass: 'b2',
+      short: '그는 떠나지 않았다',
+      sub: '2026.12.17 23:42 → 23:58',
+      body: [
+        '경찰이 도착했을 때 복도에는 아무도 없었습니다. 비상계단 문이 반쯤 열려 있었고, 그 너머는 CCTV 사각지대였습니다.',
+        '봉투 안에는 스피커 상자와 인화 사진 한 장이 들어 있었습니다. 상자 뚜껑 안쪽에는 "충전해서 써 보세요. 소리 좋아요." 사진 뒷면에는 한 줄이 더 있었습니다. "늦게 와서 죄송해요. 이번엔 문 앞에서 봬요."',
+        '그때 알았습니다. 5,000원짜리 블루투스 스피커는 물건이 아니었습니다. 값이 싸서 바로 답장하는 사람, 밤 11시가 넘어도 문 앞까지 걸어 나오는 사람을 고르는 미끼였습니다. 사진 속 계단에 서 있던 사람도 없었습니다. 402호 이삿짐 상자에 그림자가 진 것뿐이었습니다. 그걸 사람이라고 우긴 건, 나를 현관 센서등 아래로 불러내려는 말이었습니다. 그리고 그 스피커는, 집 안에 들이면 주인을 찾는 물건이었습니다.',
+        '판매자 계정은 그날 새벽 사라졌습니다. 다행히 신고 전에 캡처해 둔 프로필이 있었습니다.\n미니 가습기 5,000원 · 11월 21일 밤\n스탠드 조명 5,000원 · 11월 28일 밤\n접이식 건조대 5,000원 · 12월 5일 밤\n미니 블루투스 스피커 5,000원 · 12월 17일 밤',
+        '전부 같은 수법이었습니다. 전부 밤 11시가 넘은 문고리 거래였습니다. 네 번째 후기만 멈춰 있었습니다. 후기를 남긴 세 명은, 아직도 이 앱에 돌아오지 않았습니다.'
+      ]
+    },
+    3: {
+      tag: 'ENDING 03',
+      badge: '배드 · 문 안쪽의 스피커',
+      badgeClass: 'b3',
+      short: '아침 7시 12분',
+      sub: '2026.12.17 23:42 → 12.18 07:13',
+      body: [
+        '물소리를 뚫고 방에서 소리가 났습니다. "띠링, 블루투스 연결되었습니다."',
+        '수도꼭지를 잠갔습니다. 물이 떨어지는 소리만 남았습니다. 욕실 문은 반쯤 열려 있었고, 거기서 책상까지 세 걸음입니다. 스피커 앞면에 파란 불이 들어와 있었습니다. 연결됐다는 표시입니다.',
+        '내 폰은 욕실에 있었습니다. 화면에는 음악 앱이 떠 있었고, 블루투스는 꺼져 있었습니다. 애초에 내 폰은 이 스피커와 한 번도 연결된 적이 없습니다. 초기화되지 않은 채로 넘어온 이 스피커가 기억하는 폰은, 이 물건을 팔던 사람의 폰 하나뿐입니다.',
+        '블루투스는 10미터 안이면 벽 하나쯤은 통과합니다. 현관문 두께와 복도 폭을 다 합쳐도 3미터가 안 됩니다. 그 폰이, 지금 문 밖에 있습니다.',
+        '1분쯤 뒤, 파란 불이 꺼졌습니다. 연결이 끊긴 게 아니라, 누군가 걸어서 멀어졌다는 뜻입니다.',
+        '나는 샤워를 마치지 못했습니다. 욕실 문을 잠그고, 젖은 채로 40분을 서 있었습니다. 스피커는 지금도 책상 위에서 충전 중입니다. 전원은 켜져 있습니다. 그 폰이 다시 10미터 안으로 들어오면, 그 소리는 또 울릴 겁니다.',
+        '상자에 있던 사진은 아침에 찍힌 것이었습니다. 이 사람은 내가 몇 시에 문을 나서는지 알고 있습니다.'
+      ]
+    }
+  };
+
+  /* ================= 스텝 실행 ================= */
+  async function runSteps(steps, run){
+    for (var i = 0; i < steps.length; i++){
+      if (run !== running) return false;
+      var st = steps[i];
+
+      if (st.if && !st.if(state)) continue;
+
+      if (st.time !== undefined){
+        push(makeTime(st.time));
+        await sleep(520);
+      } else if (st.sys !== undefined){
+        push(makeSys(st.sys, st.mono));
+        await sleep(st.pause || 640);
+      } else if (st.big !== undefined){
+        push(makeBig(st.big));
+        await sleep(st.pause || 1000);
+      } else if (st.hint !== undefined){
+        push(makeHint(st.hint));
+        await sleep(500);
+      } else if (st.loc !== undefined){
+        push(makeLoc(st.loc));
+        await sleep(600);
+      } else if (st.them !== undefined){
+        await showTyping(st.them, run);
+        if (run !== running) return false;
+        push(makeThem(st.them));
+        Sound.blip();
+        buzz(16);
+        await sleep(st.pause || 420);
+      } else if (st.me !== undefined){
+        push(makeMe(st.me, st.unread));
+        await sleep(st.pause || 520);
+      } else if (st.img !== undefined){
+        if (st.notify === true){
+          push(makeSys('상대방이 사진을 보냈습니다'));
+          await sleep(520);
+          if (run !== running) return false;
+          await showTyping('', run);
+          if (run !== running) return false;
+        }
+        push(makeImg(st.img, st.cap, st.notify));
+        Sound.blip();
+        await sleep(st.pause || 780);
+      } else if (st.sfx !== undefined){
+        playSfx(st.sfx);
+        await sleep(st.pause || 420);
+      } else if (st.temp !== undefined){
+        setTemp(st.temp);
+        setTensionForTemp(st.temp);
+        await sleep(420);
+      } else if (st.glitch){
+        glitchName();
+        await sleep(600);
+      } else if (st.flag){
+        state.flags[st.flag] = true;
+        await sleep(60);
+      } else if (st.wait !== undefined){
+        await sleep(st.wait);
+      }
+    }
+    return true;
+  }
+
+  function playSfx(kind){
+    if (kind === 'knock'){ Sound.knock(); buzz([40, 90, 40, 90, 40]); shake(); }
+    else if (kind === 'scratch'){ Sound.scratch(); buzz([12, 60, 12]); }
+    else if (kind === 'handle'){ Sound.handle(); buzz([25, 120, 25]); }
+    else if (kind === 'door'){ Sound.door(); buzz([60]); }
+    else if (kind === 'pair'){ Sound.pairChime(); buzz([20, 70, 20]); }
+  }
+
+  function shake(){
+    elPhone.classList.remove('shake');
+    void elPhone.offsetWidth;
+    elPhone.classList.add('shake');
+    setTimeout(function(){ elPhone.classList.remove('shake'); }, 600);
+  }
+
+  async function showTyping(text, run){
+    var row = typingRow();
+    elChat.appendChild(row);
+    toBottom();
+    var dur = text ? Math.min(1600, Math.max(780, text.length * 42)) : 900;
+    await sleep(dur);
+    if (row.parentNode) row.parentNode.removeChild(row);
+  }
+
+  /* ================= 장면 ================= */
+  function playScene(id){
+    var run = ++running;
+    fast = false;
+    var sc = scenes[id];
+    if (!sc) return;
+    if (sc.temp !== undefined){ setTemp(sc.temp); setTensionForTemp(sc.temp); }
+    runSteps(sc.steps || [], run).then(function(ok){
+      if (!ok || run !== running) return;
+      if (sc.ending){
+        sleep(1100).then(function(){ showEnding(sc.ending); });
+        return;
+      }
+      if (sc.next){ playScene(sc.next); return; }
+      showChoices(sc.choices || [], run);
+    });
+  }
+
+  function showChoices(list, run){
+    elChoices.innerHTML = '';
+    var lab = document.createElement('div');
+    lab.className = 'choiceLabel';
+    lab.textContent = '답장 고르기';
+    elChoices.appendChild(lab);
+    list.forEach(function(c, i){
+      var b = document.createElement('button');
+      b.className = 'choice' + (c.danger ? ' danger' : '');
+      b.type = 'button';
+      b.style.animationDelay = (i * 55) + 'ms';
+      var label = document.createElement('span');
+      label.textContent = c.t;
+      var chev = document.createElement('span');
+      chev.className = 'chev';
+      chev.textContent = '›';
+      b.appendChild(label);
+      b.appendChild(chev);
+      b.addEventListener('click', function(){
+        if (run !== running) return;
+        if (c.flag) state.flags[c.flag] = true;
+        elChoices.innerHTML = '';
+        elChat.appendChild(makeMe(c.t, true));
+        toBottom(true);
+        Sound.blip();
+        buzz(10);
+        sleep(560).then(function(){ if (run === running) playScene(c.next); });
+      });
+      elChoices.appendChild(b);
+    });
+  }
+
+  /* ================= 엔딩 ================= */
+  var KEYS = { 1: 'doorhandle_ending_1', 2: 'doorhandle_ending_2', 3: 'doorhandle_ending_3' };
+
+  function hasEnding(n){
+    try { return !!localStorage.getItem(KEYS[n]); } catch(e){ return false; }
+  }
+  function saveEnding(n){
+    try { localStorage.setItem(KEYS[n], '2026-12-17T23:42'); } catch(e){}
+  }
+  function countEndings(){
+    var c = 0;
+    for (var n = 1; n <= 3; n++) if (hasEnding(n)) c++;
+    return c;
+  }
+
+  function renderCodex(container, current, compact){
+    container.innerHTML = '';
+    for (var n = 1; n <= 3; n++){
+      var got = hasEnding(n);
+      var row = document.createElement('div');
+      if (compact){
+        row.className = 'slot' + (got ? ' got' : '');
+        row.textContent = got ? ('0' + n) : '0' + n;
+        container.appendChild(row);
+      } else {
+        row.className = 'slotRow' + (got ? ' got' : '') + (n === current ? ' cur' : '');
+        var num = document.createElement('span');
+        num.className = 'num';
+        num.textContent = '0' + n;
+        var txt = document.createElement('span');
+        txt.textContent = got ? endings[n].short + ' · ' + endings[n].badge.split(' · ')[0] : '??? · 아직 보지 못한 결말';
+        row.appendChild(num); row.appendChild(txt);
+        container.appendChild(row);
+      }
+    }
+  }
+
+  function showEnding(n){
+    var e = endings[n];
+    saveEnding(n);
+    document.getElementById('endTag').textContent = e.tag;
+    var badge = document.getElementById('endBadge');
+    badge.textContent = e.badge;
+    badge.className = 'endBadge ' + e.badgeClass;
+    document.getElementById('endTitle').textContent = e.short;
+    document.getElementById('endSub').textContent = e.sub;
+    document.getElementById('endBody').textContent = Array.isArray(e.body) ? e.body.join('\n\n') : e.body;
+    renderCodex(document.getElementById('codexRow'), n, false);
+    document.getElementById('codexCount').textContent = countEndings() + ' / 3';
+    elEnding.classList.add('show');
+    elEnding.scrollTop = 0;
+    Sound.boom(n);
+    buzz([80, 60, 80, 60, 160]);
+    elChoices.innerHTML = '';
+  }
+
+  function renderTitleCodex(){
+    var box = document.getElementById('titleCodex');
+    box.innerHTML = '';
+    for (var n = 1; n <= 3; n++){
+      var got = hasEnding(n);
+      var d = document.createElement('div');
+      d.className = 'slot' + (got ? ' got' : '');
+      d.textContent = got ? ('ENDING 0' + n) : '· · ·';
+      box.appendChild(d);
+    }
+  }
+
+  /* ================= 시작 / 재시작 ================= */
+  function resetStory(){
+    running++;
+    elChat.innerHTML = '';
+    elChoices.innerHTML = '';
+    state = { flags: {} };
+    fast = false;
+    elName.textContent = '당근이웃';
+    elName.classList.remove('glitch');
+    setTemp(36.5);
+    Sound.setTension(1);
+  }
+
+  function startStory(){
+    resetStory();
+    elTitle.style.opacity = '0';
+    elTitle.style.visibility = 'hidden';
+    elEnding.classList.remove('show');
+    playScene('s1');
+  }
+
+  document.getElementById('startBtn').addEventListener('click', function(){
+    Sound.init();
+    startStory();
+  });
+
+  document.getElementById('againBtn').addEventListener('click', function(){
+    Sound.init();
+    elEnding.classList.remove('show');
+    startStory();
+  });
+
+  document.getElementById('toTitleBtn').addEventListener('click', function(){
+    elEnding.classList.remove('show');
+    resetStory();
+    renderTitleCodex();
+    elTitle.style.opacity = '1';
+    elTitle.style.visibility = 'visible';
+  });
+
+  /* 대화 닫기 확인 */
+  document.getElementById('backBtn').addEventListener('click', function(){
+    elConfirm.classList.add('show');
+  });
+  document.getElementById('cfCancel').addEventListener('click', function(){
+    elConfirm.classList.remove('show');
+  });
+  document.getElementById('cfOk').addEventListener('click', function(){
+    elConfirm.classList.remove('show');
+    resetStory();
+    renderTitleCodex();
+    elTitle.style.opacity = '1';
+    elTitle.style.visibility = 'visible';
+  });
+  elConfirm.addEventListener('click', function(e){
+    if (e.target === elConfirm) elConfirm.classList.remove('show');
+  });
+
+  /* 음소거 */
+  elMute.addEventListener('click', function(){
+    Sound.init();
+    Sound.toggleMute();
+  });
+
+  /* 탭하면 빨리감기 */
+  elChat.addEventListener('click', function(){ fast = true; });
+  elChoices.addEventListener('click', function(e){
+    if (!e.target.closest('.choice')) fast = true;
+  });
+
+  /* 초기화 */
+  renderTitleCodex();
+  setTemp(36.5);
+
+})();
+</script>
+</body>
+</html>
