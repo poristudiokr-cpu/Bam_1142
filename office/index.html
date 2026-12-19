@@ -1,0 +1,2091 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>🏢 밤 11시, 빈 사무실</title>
+<style>
+  :root{
+    --bg:#05080c;
+    --room:#0b1117;
+    --panel:#101821;
+    --panel-2:#18232e;
+    --line:#223040;
+    --ink:#e7eef5;
+    --ink-dim:#9aabba;
+    --ink-faint:#62717f;
+    --mine:#123e48;
+    --mine-ink:#e2f6f3;
+    --accent:#4fd1b5;
+    --accent-soft:#1f5a52;
+    --pc:#58a6ff;
+    --danger:#d65d55;
+    --mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:Pretendard, system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    font-size:15px;line-height:1.5;overscroll-behavior:none;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit}
+
+  #stage{height:100dvh;display:flex;justify-content:center;align-items:stretch}
+
+  #phone{
+    position:relative;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;
+    background:
+      radial-gradient(120% 60% at 50% 0%, #12202c 0%, #0a1017 55%, #06090d 100%);
+    transition:transform .08s;
+  }
+  #phone.shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97) both}
+  @keyframes shake{
+    10%,90%{transform:translate3d(-1px,0,0)}
+    20%,80%{transform:translate3d(2px,0,0)}
+    30%,50%,70%{transform:translate3d(-3px,0,0)}
+    40%,60%{transform:translate3d(3px,0,0)}
+  }
+
+  @media (min-width:560px){
+    #stage{align-items:center;padding:22px;
+      background:radial-gradient(900px 500px at 50% 0%, #12202c 0%, #05080c 62%)}
+    #phone{
+      width:430px;max-width:430px;height:min(900px, calc(100dvh - 44px));
+      border-radius:32px;
+      box-shadow:0 40px 90px rgba(0,0,0,.78), 0 0 0 1px #1c2a38, inset 0 0 90px rgba(0,0,0,.55);
+    }
+  }
+
+  /* ---------- header ---------- */
+  .head{
+    position:relative;flex:0 0 auto;display:flex;align-items:center;gap:10px;
+    padding:calc(10px + env(safe-area-inset-top)) 14px 11px;
+    background:rgba(11,17,23,.88);backdrop-filter:blur(12px);
+    border-bottom:1px solid #15212d;z-index:5;
+  }
+  .back{
+    width:32px;height:32px;flex:0 0 auto;border:0;border-radius:10px;background:transparent;
+    color:var(--ink-dim);font-size:20px;line-height:1;cursor:pointer;
+  }
+  .back:active{background:#15212d}
+  .who{flex:1;min-width:0}
+  .nameRow{display:flex;align-items:center;gap:8px;min-width:0}
+  .name{
+    font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .name.glitch{animation:glitchText .9s steps(2,end) both}
+  @keyframes glitchText{
+    0%{opacity:1;transform:translateX(0)}
+    10%{opacity:.4;transform:translateX(-3px)}
+    22%{opacity:1;transform:translateX(2px)}
+    34%{opacity:.2;transform:translateX(-1px)}
+    46%{opacity:1;transform:translateX(0)}
+    60%{opacity:.5}
+    100%{opacity:1}
+  }
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;
+    font-family:var(--mono);font-size:10px;letter-spacing:.01em;line-height:1;
+    padding:4px 8px;border-radius:999px;border:1px solid #2a3a48;background:#0f1922;color:#93a5b4;
+    transition:border-color .35s, background .35s, color .35s;
+  }
+  .pill .dot{width:6px;height:6px;border-radius:50%;background:#6b7b88;transition:background .35s, box-shadow .35s}
+  .pill.mobile{border-color:#1d4a3a;background:#0b1d17;color:#7fe0bd}
+  .pill.mobile .dot{background:#3ddc97;box-shadow:0 0 6px rgba(61,220,151,.8)}
+  .pill.pc{border-color:#2a4f74;background:#0c1a28;color:#8ec3f5}
+  .pill.pc .dot{background:var(--pc);box-shadow:0 0 7px rgba(88,166,255,.85)}
+  .pill.off{border-color:#2a3038;background:#0f1318;color:#7d8792}
+  .pill.off .dot{background:#58616b}
+  .pill.flip{animation:pillflash 1.2s ease both}
+  @keyframes pillflash{
+    0%{transform:scale(1)}
+    14%{transform:scale(1.13)}
+    30%{transform:scale(1)}
+    100%{transform:scale(1)}
+  }
+  .meta{display:flex;align-items:baseline;gap:6px;margin-top:2px}
+  .metaTxt{font-family:var(--mono);font-size:10.5px;color:#6b7d8d;letter-spacing:.01em}
+  .meta .sep{color:#3b4b5a;font-size:10px}
+  .mute{
+    width:34px;height:34px;flex:0 0 auto;border:1px solid #24344a;border-radius:11px;
+    background:#0e1720;color:var(--ink-dim);font-size:14px;cursor:pointer;
+  }
+  .mute:active{background:#182534}
+  .gauge{
+    position:absolute;left:0;right:0;bottom:-1px;height:1.5px;background:#15212d;overflow:hidden;
+  }
+  .gauge i{
+    display:block;height:100%;width:100%;background:linear-gradient(90deg,#1d5a52,var(--accent));
+    transition:width 1.6s cubic-bezier(.4,0,.2,1), background 1.2s;
+  }
+  .gauge i.low{background:linear-gradient(90deg,#5a2a24,#d65d55)}
+
+  /* ---------- chat ---------- */
+  #chat{
+    flex:1;min-height:0;overflow-y:auto;padding:16px 14px 10px;
+    display:flex;flex-direction:column;gap:0;scrollbar-width:none;
+    background-image:
+      radial-gradient(60% 40% at 50% 0%, rgba(79,209,181,.05), transparent 70%);
+    -webkit-mask-image:linear-gradient(180deg, transparent 0, #000 18px);
+    mask-image:linear-gradient(180deg, transparent 0, #000 18px);
+  }
+  #chat::-webkit-scrollbar{display:none}
+
+  .daydiv{margin:6px 0 14px;text-align:center}
+  .daydiv span{
+    display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.03em;
+    color:#7d909f;background:#0e1720;border:1px solid #1c2b3a;border-radius:999px;padding:5px 11px;
+  }
+  .sys{
+    margin:7px 0;text-align:center;font-size:11.5px;color:#7c8b98;line-height:1.6;
+    padding:0 14px;animation:rise .34s ease both;
+  }
+  .sys.mono{font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;color:#5e7183}
+  .hint{
+    margin:9px 0 3px;text-align:center;font-size:10.5px;color:#556674;
+  }
+  .sys.big{
+    margin:18px 0;font-size:17px;line-height:1.6;font-weight:600;letter-spacing:-.01em;
+    color:#cfe6ff;text-shadow:0 0 20px rgba(88,166,255,.38);
+  }
+
+  .statline{
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    margin:10px auto;padding:8px 12px;border-radius:12px;max-width:88%;
+    border:1px dashed #27394b;background:#0b141d;text-align:center;
+    animation:rise .34s ease both;
+  }
+  .statline span{font-size:10.5px;color:#7f93a4;line-height:1.4}
+  .statline b{font-family:var(--mono);font-size:11px;letter-spacing:.02em;color:#8fc0f0;font-weight:500}
+  .statline.mobile b{color:#7fe0bd}
+  .statline.off b{color:#8b96a1}
+
+  .row{display:flex;margin:3px 0;animation:rise .28s ease both}
+  .row.them{justify-content:flex-start}
+  .row.me{justify-content:flex-end;align-items:flex-end;gap:5px}
+  @keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+
+  .bubble{
+    max-width:76%;padding:9px 13px;border-radius:16px;font-size:14.5px;line-height:1.5;
+    word-break:break-word;white-space:pre-wrap;
+  }
+  .bubble.them{
+    background:var(--panel-2);color:var(--ink);border-bottom-left-radius:5px;
+    box-shadow:0 1px 0 rgba(255,255,255,.03) inset;
+  }
+  .bubble.me{
+    background:var(--mine);color:var(--mine-ink);border-bottom-right-radius:5px;
+    box-shadow:0 2px 10px rgba(0,0,0,.25);
+  }
+
+  .unread{
+    font-family:var(--mono);font-size:10px;color:var(--accent);opacity:.9;
+    margin-bottom:4px;transition:opacity .45s;letter-spacing:-.02em;
+  }
+  .unread.gone{opacity:0}
+
+  .bubble.img{padding:4px;background:var(--panel-2);border-radius:16px;border-bottom-left-radius:5px;max-width:70%;line-height:0}
+  .bubble.img.mine{background:var(--mine);border-radius:16px;border-bottom-right-radius:5px}
+  .bubble.img .ph{position:relative;border-radius:12px;overflow:hidden;background:#06090d}
+  .bubble.img img{display:block;width:100%;height:auto;filter:saturate(.86) contrast(1.03) brightness(.96)}
+  .bubble.img .cap{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:7px 7px 5px;font-size:10.5px;line-height:1.3;color:#8a9dab;
+  }
+  .bubble.img .cap b{font-weight:500;font-family:var(--mono);font-size:9.5px;color:#6a7f91;letter-spacing:.03em}
+  .bubble.img:active .ph{filter:brightness(1.15)}
+
+  .typing .bubble{padding:12px 14px;display:flex;gap:4px;align-items:center}
+  .typing i{
+    width:5px;height:5px;border-radius:50%;background:#6f8294;display:block;
+    animation:dot 1.15s infinite ease-in-out;
+  }
+  .typing i:nth-child(2){animation-delay:.16s}
+  .typing i:nth-child(3){animation-delay:.32s}
+  @keyframes dot{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+
+  .prof{
+    margin:9px 0;padding:12px 13px 6px;border-radius:14px;
+    border:1px solid #233648;background:#0c1620;animation:rise .34s ease both;
+  }
+  .profTop{display:flex;align-items:center;gap:10px;padding-bottom:10px}
+  .pAv{
+    width:34px;height:34px;flex:0 0 auto;border-radius:50%;background:#1b2e3e;color:#cfe2f2;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;
+  }
+  .profTop b{display:block;font-size:13.5px;color:#e3edf6;font-weight:600}
+  .profTop span{font-size:11px;color:#7e93a5}
+  .profRow{
+    display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+    padding:7px 0;border-top:1px solid #172533;font-size:12px;
+  }
+  .profRow span{color:#7e93a5;flex:0 0 auto}
+  .profRow b{color:#d5e4f1;font-weight:500;font-family:var(--mono);font-size:11px;text-align:right;letter-spacing:.01em}
+
+  /* ---------- choices ---------- */
+  #choices{
+    flex:0 0 auto;display:flex;flex-direction:column;gap:8px;
+    padding:12px 12px calc(12px + env(safe-area-inset-bottom));
+    background:#080d12;
+    border-top:1px solid #131e29;
+  }
+  #choices:empty{display:none}
+  .choiceLabel{
+    font-size:10.5px;letter-spacing:.04em;color:#5f7283;
+    text-align:center;margin:0 0 2px;
+  }
+  .choice{
+    width:100%;text-align:left;padding:13px 15px;border-radius:14px;cursor:pointer;
+    background:#12202c;border:1px solid #284053;color:var(--ink);font-size:14px;line-height:1.4;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    animation:rise .32s ease both;
+    transition:transform .09s, border-color .2s, background .2s;
+  }
+  .choice .chev{color:#6f879b;font-size:18px;line-height:1;flex:0 0 auto}
+  .choice:active{transform:scale(.985);background:#182a39;border-color:#3a5a74}
+  .choice.danger{background:#1c1212;border-color:#4a201c;color:#efb0aa}
+  .choice.danger .chev{color:#8f4a42}
+  .choice.danger:active{background:#261615;border-color:#64291f}
+
+  /* ---------- title ---------- */
+  .title{
+    position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;
+    justify-content:flex-end;padding:0 26px calc(32px + env(safe-area-inset-bottom));
+    background:#05080c;overflow:hidden;transition:opacity .5s, visibility .5s;
+  }
+  .title .bg{
+    position:absolute;inset:0;
+    background:url('photo_pantry_dark.png') center 46%/cover no-repeat;
+    filter:brightness(.58) contrast(1.06) saturate(.78) blur(.4px);
+    transform:scale(1.06);animation:breath 16s ease-in-out infinite alternate;
+  }
+  @keyframes breath{from{transform:scale(1.06) translateY(0)}to{transform:scale(1.12) translateY(-8px)}}
+  .title .veil{
+    position:absolute;inset:0;
+    background:
+      radial-gradient(72% 52% at 50% 30%, rgba(0,0,0,0) 0%, rgba(5,8,12,.55) 62%, #05080c 100%),
+      linear-gradient(180deg, rgba(5,8,12,.46) 0%, rgba(5,8,12,.14) 30%, rgba(5,8,12,.88) 72%, #05080c 100%);
+  }
+  .title .inner{position:relative;z-index:2}
+  .candle{
+    font-size:24px;line-height:1;margin-bottom:14px;display:inline-block;
+    filter:drop-shadow(0 0 14px rgba(88,166,255,.45));
+    animation:flicker 4.2s ease-in-out infinite;
+  }
+  @keyframes flicker{
+    0%,100%{opacity:1;transform:scale(1) rotate(0)}
+    38%{opacity:.84;transform:scale(.97) rotate(-2deg)}
+    55%{opacity:.95}
+    70%{opacity:.8;transform:scale(1.02) rotate(1deg)}
+  }
+  .title h1{
+    margin:0 0 12px;font-size:30px;line-height:1.28;letter-spacing:-.03em;font-weight:700;
+    color:#eaf2f8;text-shadow:0 2px 26px rgba(0,0,0,.8);
+  }
+  .title h1 em{font-style:normal;color:var(--accent)}
+  .title .tag{
+    margin:0 0 20px;font-size:12.5px;line-height:1.7;color:#9fb0bf;
+  }
+  .title .tag span{font-family:var(--mono);font-size:10.5px;color:#70828f;display:block;margin-top:6px}
+  #startBtn{
+    width:100%;padding:16px;border-radius:15px;border:1px solid #215a54;cursor:pointer;
+    background:linear-gradient(180deg,#17463f,#0e2c29);color:#d9f5ee;font-size:15px;font-weight:600;
+    letter-spacing:-.01em;box-shadow:0 10px 30px rgba(79,209,181,.13), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  #startBtn:active{transform:scale(.99);background:#123833}
+  .tip{margin:12px 0 0;text-align:center;font-size:10.5px;color:#5b6c7a}
+  .prevLink{
+    display:block;margin:12px 0 0;text-align:center;font-size:11.5px;color:#7b90a2;
+    text-decoration:underline;text-underline-offset:2px;
+  }
+  .codexMini{display:flex;gap:7px;margin:0 0 18px}
+  .codexMini .slot{
+    flex:1;border:1px solid #1d2c3a;border-radius:10px;padding:8px 6px;text-align:center;
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.02em;color:#506270;background:rgba(13,20,28,.6);
+  }
+  .codexMini .slot.got{color:#a6d9cc;border-color:#1f4a42;background:rgba(15,44,40,.55)}
+
+  /* ---------- ending ---------- */
+  .ending{
+    position:absolute;inset:0;z-index:60;overflow-y:auto;
+    background:
+      radial-gradient(80% 50% at 50% 0%, #0e1c2a 0%, #070c12 62%, #04070a 100%);
+    opacity:0;visibility:hidden;transition:opacity .7s ease, visibility .7s;
+    padding:calc(30px + env(safe-area-inset-top)) 22px calc(30px + env(safe-area-inset-bottom));
+  }
+  .ending.show{opacity:1;visibility:visible}
+  .ending .inner{max-width:420px;margin:0 auto}
+  .endTag{
+    font-family:var(--mono);font-size:11px;letter-spacing:.32em;color:#6f8598;margin-bottom:14px;
+  }
+  .endBadge{
+    display:inline-block;padding:5px 11px;border-radius:999px;font-size:11px;letter-spacing:.02em;
+    border:1px solid #253545;color:#b0c0ce;margin-bottom:16px;
+  }
+  .endBadge.b1{border-color:#1f4a3e;color:#8fdcc4;background:#0c1d19}
+  .endBadge.b2{border-color:#2a4463;color:#a8cdf3;background:#0d1a28}
+  .endBadge.b3{border-color:#4a211d;color:#e39d95;background:#1a0f0e}
+  .ending h2{
+    margin:0 0 6px;font-size:26px;line-height:1.3;letter-spacing:-.03em;font-weight:700;color:#eef5fb;
+  }
+  .endSub{font-family:var(--mono);font-size:10.5px;color:#61788b;letter-spacing:.04em;margin-bottom:22px}
+  .endBody{font-size:14px;line-height:1.85;color:#c3d0db;white-space:pre-wrap;margin-bottom:20px}
+  .hook{
+    margin:0 0 18px;padding:16px 15px 15px;border-radius:16px;text-align:center;
+    border:1px solid #2a405a;background:radial-gradient(120% 120% at 50% 0%, #13283c 0%, #0b1622 70%);
+    box-shadow:0 0 0 1px rgba(88,166,255,.05) inset;
+  }
+  .hook .lbl{font-family:var(--mono);font-size:9.5px;letter-spacing:.24em;color:#6f8aa3;margin-bottom:8px}
+  .hook .q{margin:0;font-size:15.5px;line-height:1.55;font-weight:600;letter-spacing:-.01em;color:#e6f1fb}
+  .codex{border-top:1px solid #182634;padding-top:16px;margin-bottom:20px}
+  .codexHead{
+    display:flex;justify-content:space-between;align-items:baseline;
+    font-size:12px;color:#7f93a4;margin-bottom:10px;
+  }
+  .codexHead b{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:600;letter-spacing:.06em}
+  .codexRow{display:flex;flex-direction:column;gap:6px}
+  .slotRow{
+    display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;
+    background:#0c141c;border:1px solid #1a2836;font-size:12px;color:#62727f;
+  }
+  .slotRow .num{font-family:var(--mono);font-size:10px;color:#46586a;letter-spacing:.06em}
+  .slotRow.got{background:#0d1b22;border-color:#1f4249;color:#c6e3e0}
+  .slotRow.got .num{color:var(--accent)}
+  .slotRow.cur{border-color:#2f6470;box-shadow:0 0 0 1px rgba(79,209,181,.16) inset}
+  .again{
+    width:100%;padding:15px;border-radius:14px;border:1px solid #2b3d50;cursor:pointer;
+    background:#101c28;color:#e0eaf3;font-size:14.5px;font-weight:600;margin-bottom:10px;
+  }
+  .again:active{background:#172838}
+  .toTitle{
+    width:100%;padding:13px;border-radius:14px;border:1px solid #1c2a38;cursor:pointer;
+    background:transparent;color:#7f93a4;font-size:13px;
+  }
+  .postype{
+    display:flex;align-items:center;justify-content:center;gap:7px;width:100%;
+    padding:14px 12px;margin:0 0 8px;border-radius:14px;text-decoration:none;
+    border:1px solid #215a54;background:linear-gradient(180deg,#12332f,#0c2120);
+    color:#cdeee6;font-size:13.5px;font-weight:600;letter-spacing:-.01em;text-align:center;
+    box-shadow:0 8px 24px rgba(79,209,181,.08), inset 0 1px 0 rgba(255,255,255,.05);
+    line-height:1.45;
+  }
+  .postype:active{background:#16403b}
+  .postypeNote{margin:0 0 18px;text-align:center;font-size:10.5px;color:#5f7283;line-height:1.5}
+  .shareBox{margin:0 0 14px}
+  .shareRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .shareBtn{
+    display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:46px;
+    padding:11px 10px;border-radius:13px;border:1px solid #27384a;cursor:pointer;
+    background:#101a24;color:#e0e9f1;font-family:inherit;font-size:13px;font-weight:600;
+    letter-spacing:-.01em;line-height:1.3;text-align:center;text-decoration:none;
+    transition:background .15s, border-color .15s, transform .09s, color .15s;
+  }
+  .shareBtn[hidden]{display:none}
+  .shareBtn:active{transform:scale(.985);background:#182635;border-color:#37526b}
+  .shareBtn.x{border-color:#25364a;background:#0d1722;color:#e6f1fa}
+  .shareBtn.x:active{background:#142334;border-color:#35516d}
+  .shareBtn.copy.copied{border-color:#1f4a3e;background:#0c1c18;color:#8fdcc4}
+  @media (max-width:340px){
+    .shareRow{grid-template-columns:1fr}
+  }
+  .toast{
+    position:absolute;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));z-index:95;
+    transform:translate(-50%,10px);padding:10px 17px;border-radius:999px;
+    background:#152230;border:1px solid #2c4156;color:#edf4fa;font-size:12.5px;letter-spacing:.01em;
+    white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.55);
+    opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s, transform .22s, visibility .22s;
+  }
+  .toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+
+  /* ---------- image modal ---------- */
+  .modal{
+    position:absolute;inset:0;z-index:80;background:rgba(3,5,8,.96);
+    display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;
+    padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
+    opacity:0;visibility:hidden;transition:opacity .25s, visibility .25s;
+  }
+  .modal.show{opacity:1;visibility:visible}
+  .modal figure{margin:0;max-height:78%;display:flex;flex-direction:column;gap:10px}
+  .modal img{
+    max-width:100%;max-height:70vh;border-radius:8px;object-fit:contain;
+    box-shadow:0 20px 60px rgba(0,0,0,.9);
+  }
+  .modal figcaption{
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;color:#8296a8;text-align:center;
+  }
+  .mclose{
+    padding:11px 30px;border-radius:12px;border:1px solid #27384a;background:#101a24;
+    color:#c6d4e0;font-size:13px;cursor:pointer;
+  }
+
+  /* ---------- confirm ---------- */
+  .confirm{
+    position:absolute;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;
+    background:rgba(3,5,8,.74);opacity:0;visibility:hidden;transition:opacity .22s, visibility .22s;
+    padding:18px 18px calc(18px + env(safe-area-inset-bottom));
+  }
+  .confirm.show{opacity:1;visibility:visible}
+  .sheet{
+    width:100%;max-width:400px;background:#0f1923;border:1px solid #223445;border-radius:20px;
+    padding:20px 18px 16px;
+  }
+  .sheet h3{margin:0 0 6px;font-size:15px;font-weight:600;color:#e8f0f8}
+  .sheet p{margin:0 0 16px;font-size:12.5px;color:#8296a8;line-height:1.6}
+  .sheet .btns{display:flex;gap:8px}
+  .sheet button{
+    flex:1;padding:12px;border-radius:12px;font-size:13.5px;cursor:pointer;border:1px solid #27384a;
+    background:#15222f;color:#d6e0ea;
+  }
+  .sheet button.ghost{background:transparent;color:#8296a8}
+  .sheet button.warn{border-color:#4a211d;background:#1c1211;color:#e6aaa3}
+  .copyArea{
+    display:block;width:100%;margin:0 0 12px;padding:12px;border-radius:12px;border:1px solid #27384a;
+    background:#0a121a;color:#e0e9f1;font-family:inherit;font-size:13px;line-height:1.6;
+    resize:none;user-select:text;-webkit-user-select:text;
+  }
+  .copyArea:focus{outline:none;border-color:#3d5a74}
+
+  /* ---------- review feedback (REVIEW_MODE) ---------- */
+  .qaBtn{
+    flex:0 0 auto;min-width:44px;min-height:44px;padding:0 9px;
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    border:1px solid #3d2c18;border-radius:12px;background:#1a130b;color:#f0c27a;
+    font-size:11.5px;font-weight:600;letter-spacing:-.01em;line-height:1;cursor:pointer;white-space:nowrap;
+  }
+  .qaBtn:active{background:#261b0e;border-color:#5e4524}
+  .qaBtn[hidden]{display:none}
+  .qaSheet{max-height:88%;overflow-y:auto;padding:18px 16px 16px}
+  .qaHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+  .qaHead h3{margin:0}
+  .sheet .qaX{
+    flex:0 0 auto;width:44px;height:44px;margin:-10px -10px -10px 0;padding:0;border:0;border-radius:12px;
+    background:transparent;color:#8ea2b4;font-size:16px;line-height:1;cursor:pointer;
+  }
+  .sheet .qaX:active{background:#182534}
+  .qaCapture{
+    margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1px dashed #2a3d50;background:#0a121a;
+  }
+  .qaCapRow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0;font-size:11.5px}
+  .qaCapRow span{color:#7f93a4}
+  .qaCapRow b{font-family:var(--mono);font-size:11px;color:#9fd4f5;font-weight:500}
+  .qaCapLines{padding-top:6px;border-top:1px solid #182634;margin-top:4px}
+  .qaCapLines>span{display:block;font-size:11px;color:#7f93a4;margin-bottom:4px}
+  .qaLine{font-size:12px;line-height:1.55;color:#c9d8e4;margin:2px 0;word-break:break-word}
+  .qaLine span{
+    display:inline-block;margin-right:6px;padding:1px 5px;border-radius:5px;
+    background:#16242f;color:#8fb4cf;font-size:10px;font-weight:600;
+  }
+  .qaLineEmpty{font-size:12px;color:#6b7d8d}
+  .qaTags{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 10px}
+  .sheet .qaTag{
+    flex:0 0 auto;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid #2c4054;
+    background:#111c27;color:#b9cbd9;font-size:12.5px;font-weight:500;cursor:pointer;line-height:1;
+  }
+  .sheet .qaTag:active{background:#182736}
+  .sheet .qaTag[aria-pressed="true"]{border-color:#b4762a;background:#2a1c0c;color:#ffd28e}
+  .qaMemo{
+    display:block;width:100%;min-height:64px;margin:0 0 10px;padding:11px 12px;border-radius:12px;
+    border:1px solid #27384a;background:#0a121a;color:#e0e9f1;font-family:inherit;font-size:13px;line-height:1.5;
+    resize:vertical;
+  }
+  .qaMemo:focus{outline:none;border-color:#3d5a74}
+  .qaBtns{display:flex;gap:8px}
+  .sheet .qaSave{
+    flex:1;min-height:46px;padding:12px;border-radius:12px;border:1px solid #215a54;cursor:pointer;
+    background:linear-gradient(180deg,#17463f,#0e2c29);color:#d9f5ee;font-size:13.5px;font-weight:600;
+  }
+  .sheet .qaSave:active{background:#123833}
+  .qaMsg{margin:8px 0 0;font-size:11.5px;color:#7f93a4;min-height:1em;text-align:center}
+  .qaMsg.ok{color:#7fe0bd}
+  .qaMsg.warn{color:#e6aaa3}
+  .qaPrompt{
+    display:none;align-items:center;justify-content:center;gap:7px;width:100%;min-height:46px;
+    margin:10px 0 0;padding:12px 10px;border-radius:13px;text-decoration:none;text-align:center;
+    border:1px solid #8a5a1e;background:linear-gradient(180deg,#33230d,#221709);color:#ffd28e;
+    font-size:13px;font-weight:600;letter-spacing:-.01em;line-height:1.4;
+  }
+  .qaPrompt.on{display:flex}
+  .qaPrompt:active{background:#3d2a10}
+  .qaPrompt.flash{animation:pillflash 1s ease both}
+  .qaSaved{margin-top:12px}
+  .qaEmpty{font-size:11.5px;color:#5f7283;text-align:center;padding:4px 0}
+  .qaSavedHead{font-size:11px;color:#7f93a4;margin-bottom:6px}
+  .qaNote{padding:8px 10px;margin-bottom:6px;border-radius:10px;background:#0c141c;border:1px solid #1a2836}
+  .qaNote b{display:block;font-family:var(--mono);font-size:10.5px;font-weight:500;color:#8fb4cf}
+  .qaNoteTags{display:block;font-size:11.5px;color:#a9bac8;line-height:1.45;margin-top:2px;word-break:break-word}
+
+  /* grain */
+  .grain{
+    position:absolute;inset:0;z-index:35;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='.55'/></svg>");
+  }
+  .vignette{
+    position:absolute;inset:0;z-index:34;pointer-events:none;
+    box-shadow:inset 0 0 120px 40px rgba(0,0,0,.55);
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="phone">
+    <header class="head">
+      <button class="back" id="backBtn" aria-label="대화 닫기">‹</button>
+      <div class="who">
+        <div class="nameRow">
+          <span class="name" id="peerName">김대리</span>
+          <span class="pill mobile" id="statusPill"><i class="dot"></i><span id="statusText">온라인(모바일)</span></span>
+        </div>
+        <div class="meta">
+          <span class="metaTxt">본사 9층</span>
+          <span class="sep">·</span>
+          <span class="metaTxt" id="trainLeft">막차까지 43분</span>
+        </div>
+      </div>
+      <button class="mute" id="muteBtn" aria-label="소리 켜기/끄기">🔊</button>
+      <button class="qaBtn" id="qaBtn" type="button" aria-label="검수 피드백 남기기">🐞 피드백</button>
+      <div class="gauge"><i id="gaugeFill"></i></div>
+    </header>
+
+    <main id="chat" aria-live="polite"></main>
+    <div id="choices"></div>
+
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+<div class="title" id="titleScreen">
+  <div class="bg" aria-hidden="true"></div>
+  <div class="veil" aria-hidden="true"></div>
+  <div class="inner">
+    <div class="candle" aria-hidden="true">🏢</div>
+    <h1>밤 11시,<br><em>빈 사무실</em></h1>
+    <p class="tag">
+      야근을 마치고 막차를 보려던 밤 11시 05분.<br>
+      먼저 퇴근한 김대리가 사내 메신저로 메시지를 보냈다.<br>
+      자기 자리 모니터 밑에 법인카드를 두고 왔다고 한다.
+      <span>이어폰 착용을 권장합니다 · 약 3~4분</span>
+    </p>
+    <div class="codexMini" id="titleCodex"></div>
+    <button id="startBtn">메신저 열기</button>
+    <p class="tip">화면을 탭하면 대사가 빨라집니다</p>
+    <a class="prevLink" href="https://poristudiokr-cpu.github.io/Bam_1142/" target="_blank" rel="noopener noreferrer">← 1탄 〈밤 11시 42분, 문고리 거래〉 해 보기</a>
+  </div>
+</div>
+
+<div class="ending" id="endingScreen">
+  <div class="inner">
+    <div class="endTag" id="endTag">ENDING 01</div>
+    <div class="endBadge" id="endBadge">생존</div>
+    <h2 id="endTitle">탕비실로 가지 않았다</h2>
+    <div class="endSub" id="endSub">2026.12.17 23:05 → 12.18 01:20</div>
+    <div class="endBody" id="endBody"></div>
+    <div class="hook">
+      <div class="lbl">남은 질문</div>
+      <p class="q">"그럼 아까 나한테 메시지를 보낸 사람은 누구였지?"</p>
+    </div>
+    <div class="codex">
+      <div class="codexHead"><span>엔딩 도감</span><b id="codexCount">1 / 3</b></div>
+      <div class="codexRow" id="codexRow"></div>
+    </div>
+    <div class="shareBox">
+      <div class="shareRow">
+        <a class="shareBtn x" id="shareX1" data-ending="1" target="_blank" rel="noopener noreferrer" href="https://twitter.com/intent/tweet">X에 결과 공유하기</a>
+        <a class="shareBtn x" id="shareX2" data-ending="2" target="_blank" rel="noopener noreferrer" href="https://twitter.com/intent/tweet" hidden>X에 결과 공유하기</a>
+        <a class="shareBtn x" id="shareX3" data-ending="3" target="_blank" rel="noopener noreferrer" href="https://twitter.com/intent/tweet" hidden>X에 결과 공유하기</a>
+        <button class="shareBtn copy" id="copyBtn" type="button">결과 문구 복사</button>
+      </div>
+    </div>
+    <!-- POSTYPE_URL: 2탄 뒷이야기 발행 후 아래 href를 https://www.postype.com/@night1142/post/XXXX 로 교체 -->
+    <a class="postype" id="postypeLink" href="https://www.postype.com/@night1142" target="_blank" rel="noopener noreferrer">📖 포스타입 '밤 11시 아카이브' · 시리즈 단편 보러가기</a>
+    <p class="postypeNote">1탄 단편 〈밤 11시 42분, 문고리 거래〉 1,000원 발행 · 2탄 뒷이야기 준비 중</p>
+    <button class="again" id="againBtn">처음부터 다시하기</button>
+    <button class="toTitle" id="toTitleBtn">표지로 돌아가기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal" id="imgModal">
+  <figure>
+    <img id="modalImg" alt="사진 크게 보기">
+    <figcaption id="modalCap"></figcaption>
+  </figure>
+  <button class="mclose" id="modalClose">닫기</button>
+</div>
+
+<div class="confirm" id="confirmSheet">
+  <div class="sheet">
+    <h3>대화를 닫을까요?</h3>
+    <p>지금까지 모은 엔딩은 저장됩니다. 다시 열면 처음부터 시작합니다.</p>
+    <div class="btns">
+      <button class="ghost" id="cfCancel">계속하기</button>
+      <button class="warn" id="cfOk">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="confirm" id="copySheet">
+  <div class="sheet">
+    <h3>결과 문구 직접 복사</h3>
+    <p>아래 문구를 길게 눌러 전체 선택한 뒤 복사해 주세요.</p>
+    <textarea class="copyArea" id="copyText" readonly rows="4" aria-label="공유 문구"></textarea>
+    <div class="btns">
+      <button id="copySheetClose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="confirm" id="qaSheet" role="dialog" aria-modal="true" aria-labelledby="qaTitle">
+  <div class="sheet qaSheet">
+    <div class="qaHead">
+      <h3 id="qaTitle">🐞 검수 피드백</h3>
+      <button class="qaX" id="qaClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="qaCapture">
+      <div class="qaCapRow"><span>현재 씬</span><b id="qaScene">-</b></div>
+      <div class="qaCapRow"><span>접속 상태</span><b id="qaStatus">-</b></div>
+      <div class="qaCapLines"><span>마지막 표시 대사 2줄</span><div id="qaLastLines"></div></div>
+    </div>
+    <div class="qaTags" id="qaTags">
+      <button class="qaTag" type="button" data-tag="대사 어색함" aria-pressed="false">대사 어색함</button>
+      <button class="qaTag" type="button" data-tag="흐름 산만함" aria-pressed="false">흐름 산만함</button>
+      <button class="qaTag" type="button" data-tag="버그·화면 오류" aria-pressed="false">버그·화면 오류</button>
+    </div>
+    <textarea class="qaMemo" id="qaMemo" rows="2" placeholder="메모 (선택) · 어떤 점이 어색한지 적어 주세요"></textarea>
+    <div class="qaBtns">
+      <button class="qaSave" id="qaSave" type="button">기록 저장</button>
+    </div>
+    <p class="qaMsg" id="qaMsg" role="status"></p>
+    <a class="qaPrompt" id="qaPromptLink" href="prompt:밤 11시, 빈 사무실 미니앱에서 방금 남긴 검수 피드백 확인해 줘">포리에게 수정 요청 보내기 →</a>
+    <div class="qaSaved" id="qaSaved"></div>
+  </div>
+</div>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* [배포 후] 검수용 🐞 피드백 버튼. GitHub Pages 공개 시 false로 바꾸면 버튼이 한 번에 숨겨집니다. */
+  var REVIEW_MODE = false;
+
+  /* ================= 요소 ================= */
+  var elChat    = document.getElementById('chat');
+  var elChoices = document.getElementById('choices');
+  var elPhone   = document.getElementById('phone');
+  var elName    = document.getElementById('peerName');
+  var elPill    = document.getElementById('statusPill');
+  var elStatusT = document.getElementById('statusText');
+  var elTrain   = document.getElementById('trainLeft');
+  var elGauge   = document.getElementById('gaugeFill');
+  var elMute    = document.getElementById('muteBtn');
+  var elTitle   = document.getElementById('titleScreen');
+  var elEnding  = document.getElementById('endingScreen');
+  var elModal   = document.getElementById('imgModal');
+  var elModalImg= document.getElementById('modalImg');
+  var elModalCap= document.getElementById('modalCap');
+  var elConfirm = document.getElementById('confirmSheet');
+
+  var IMG_DESK   = 'photo_desk_reflection.png';
+  var IMG_ZOOM   = 'photo_desk_zoom.png';
+  var IMG_PANTRY = 'photo_pantry_dark.png';
+
+  /* [배포 후] 게임 주소가 정해지면 아래에 넣으세요. X 공유·복사 문구 끝에 붙습니다. */
+  var GAME_URL = 'https://poristudiokr-cpu.github.io/Bam_1142/office/';
+
+  var state = { flags: {}, status: 'mobile', scene: null, lastLines: [] };
+  var running = 0;
+  var fast = false;
+
+  function sleep(ms){
+    ms = fast ? Math.min(ms, 150) : ms;
+    return new Promise(function(r){ setTimeout(r, ms); });
+  }
+
+  /* ================= 사운드 ================= */
+  var Sound = {
+    ctx: null, master: null, drone: null, droneGain: null, hbTimer: null,
+    muted: false, tension: 1, started: false,
+
+    init: function(){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+      try {
+        this.ctx = new AC();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = this.muted ? 0 : 0.9;
+        this.master.connect(this.ctx.destination);
+        this.startDrone();
+        this.startHeart();
+        this.started = true;
+      } catch(e){ this.ctx = null; }
+    },
+
+    noise: function(){
+      if (this._nb) return this._nb;
+      var sr = this.ctx.sampleRate;
+      var len = Math.floor(sr * 1.6);
+      var buf = this.ctx.createBuffer(1, len, sr);
+      var d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      this._nb = buf;
+      return buf;
+    },
+
+    startDrone: function(){
+      var t = this.ctx.currentTime;
+      var g = this.ctx.createGain();
+      g.gain.value = 0.0;
+      var lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 220;
+      var o1 = this.ctx.createOscillator();
+      o1.type = 'sine'; o1.frequency.value = 43;
+      var o2 = this.ctx.createOscillator();
+      o2.type = 'sine'; o2.frequency.value = 43.6;
+      var o3 = this.ctx.createOscillator();
+      o3.type = 'triangle'; o3.frequency.value = 86;
+      var g3 = this.ctx.createGain(); g3.gain.value = 0.2;
+      o1.connect(lp); o2.connect(lp); o3.connect(g3); g3.connect(lp);
+      lp.connect(g); g.connect(this.master);
+      o1.start(t); o2.start(t); o3.start(t);
+      var lfo = this.ctx.createOscillator();
+      lfo.frequency.value = 0.05;
+      var lg = this.ctx.createGain(); lg.gain.value = 60;
+      lfo.connect(lg); lg.connect(lp.frequency); lfo.start(t);
+      this.drone = { g: g };
+      this.droneGain = g;
+      g.gain.linearRampToValueAtTime(0.09, t + 3);
+    },
+
+    setTension: function(level){
+      this.tension = level;
+      if (!this.ctx || !this.droneGain) return;
+      this.droneGain.gain.linearRampToValueAtTime(0.04 + level * 0.026, this.ctx.currentTime + 2.5);
+      this.startHeart();
+    },
+
+    startHeart: function(){
+      if (!this.ctx) return;
+      if (this.hbTimer) clearInterval(this.hbTimer);
+      var self = this;
+      if (this.tension < 2) { this.hbTimer = null; return; }
+      var period = this.tension >= 3 ? 860 : 1180;
+      this.hbTimer = setInterval(function(){ self.thump(0.045 + self.tension * 0.008); }, period);
+    },
+
+    thump: function(vol){
+      if (!this.ctx) return;
+      var t = this.ctx.currentTime;
+      var o = this.ctx.createOscillator();
+      var g = this.ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(64, t);
+      o.frequency.exponentialRampToValueAtTime(34, t + 0.16);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 0.30);
+      o.connect(g); g.connect(this.master);
+      o.start(t); o.stop(t + 0.33);
+      var o2 = this.ctx.createOscillator();
+      var g2 = this.ctx.createGain();
+      o2.type = 'sine';
+      o2.frequency.setValueAtTime(58, t + 0.24);
+      o2.frequency.exponentialRampToValueAtTime(32, t + 0.40);
+      g2.gain.setValueAtTime(0, t + 0.24);
+      g2.gain.linearRampToValueAtTime(vol * 0.7, t + 0.255);
+      g2.gain.exponentialRampToValueAtTime(0.0008, t + 0.52);
+      o2.connect(g2); g2.connect(this.master);
+      o2.start(t + 0.24); o2.stop(t + 0.55);
+    },
+
+    blip: function(){
+      if (!this.ctx) return;
+      var t = this.ctx.currentTime;
+      var o = this.ctx.createOscillator();
+      var g = this.ctx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(1120, t);
+      o.frequency.exponentialRampToValueAtTime(760, t + 0.055);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.07, t + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 0.10);
+      o.connect(g); g.connect(this.master);
+      o.start(t); o.stop(t + 0.12);
+      var o2 = this.ctx.createOscillator();
+      var g2 = this.ctx.createGain();
+      o2.type = 'sine';
+      o2.frequency.setValueAtTime(1500, t + 0.03);
+      g2.gain.setValueAtTime(0, t + 0.03);
+      g2.gain.linearRampToValueAtTime(0.032, t + 0.035);
+      g2.gain.exponentialRampToValueAtTime(0.0006, t + 0.11);
+      o2.connect(g2); g2.connect(this.master);
+      o2.start(t + 0.03); o2.stop(t + 0.13);
+    },
+
+    statTone: function(mode){
+      if (!this.ctx) return;
+      var self = this;
+      var t = this.ctx.currentTime;
+      var seq = mode === 'pc' ? [[659.3, 0], [880, 0.10], [1174.7, 0.20]]
+              : mode === 'off' ? [[440, 0], [311.1, 0.14]]
+              : [[783.99, 0]];
+      seq.forEach(function(p){
+        var o = self.ctx.createOscillator();
+        var g = self.ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(p[0], t + p[1]);
+        g.gain.setValueAtTime(0, t + p[1]);
+        g.gain.linearRampToValueAtTime(0.055, t + p[1] + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0006, t + p[1] + 0.34);
+        o.connect(g); g.connect(self.master);
+        o.start(t + p[1]); o.stop(t + p[1] + 0.38);
+      });
+    },
+
+    scratch: function(){
+      if (!this.ctx) return;
+      var self = this;
+      [0, 0.19, 0.4, 0.58].forEach(function(d, i){
+        var t = self.ctx.currentTime + d;
+        var src = self.ctx.createBufferSource();
+        src.buffer = self.noise();
+        var bp = self.ctx.createBiquadFilter();
+        bp.type = 'bandpass'; bp.frequency.value = 1300 + i * 240; bp.Q.value = 6;
+        var g = self.ctx.createGain();
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.05, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0005, t + 0.11);
+        src.connect(bp); bp.connect(g); g.connect(self.master);
+        src.start(t); src.stop(t + 0.14);
+      });
+    },
+
+    handle: function(){
+      if (!this.ctx) return;
+      var t = this.ctx.currentTime;
+      var src = this.ctx.createBufferSource();
+      src.buffer = this.noise();
+      var bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass'; bp.frequency.value = 780; bp.Q.value = 3.2;
+      var g = this.ctx.createGain();
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.045, t + 0.10);
+      g.gain.linearRampToValueAtTime(0.02, t + 0.55);
+      g.gain.exponentialRampToValueAtTime(0.0005, t + 1.0);
+      src.connect(bp); bp.connect(g); g.connect(this.master);
+      src.start(t); src.stop(t + 1.05);
+      var o = this.ctx.createOscillator();
+      var og = this.ctx.createGain();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(150, t);
+      o.frequency.linearRampToValueAtTime(96, t + 0.9);
+      var lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500;
+      og.gain.setValueAtTime(0, t);
+      og.gain.linearRampToValueAtTime(0.012, t + 0.2);
+      og.gain.exponentialRampToValueAtTime(0.0004, t + 1.0);
+      o.connect(lp); lp.connect(og); og.connect(this.master);
+      o.start(t); o.stop(t + 1.05);
+    },
+
+    boom: function(kind){
+      if (!this.ctx) return;
+      var t = this.ctx.currentTime;
+      var o = this.ctx.createOscillator();
+      var g = this.ctx.createGain();
+      o.type = 'sine';
+      var f0 = kind === 3 ? 46 : 60;
+      o.frequency.setValueAtTime(f0, t);
+      o.frequency.exponentialRampToValueAtTime(26, t + 2.4);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.22, t + 0.5);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 3.2);
+      o.connect(g); g.connect(this.master);
+      o.start(t); o.stop(t + 3.3);
+    },
+
+    ding: function(){
+      if (!this.ctx) return;
+      var self = this;
+      var t = this.ctx.currentTime;
+      [[1046.5, 0], [1318.5, 0.16]].forEach(function(p){
+        var o = self.ctx.createOscillator();
+        var g = self.ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(p[0], t + p[1]);
+        g.gain.setValueAtTime(0, t + p[1]);
+        g.gain.linearRampToValueAtTime(0.085, t + p[1] + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + p[1] + 0.44);
+        o.connect(g); g.connect(self.master);
+        o.start(t + p[1]); o.stop(t + p[1] + 0.48);
+      });
+    },
+
+    toggleMute: function(){
+      this.muted = !this.muted;
+      if (this.master) this.master.gain.setTargetAtTime(this.muted ? 0 : 0.9, this.ctx.currentTime, 0.05);
+      elMute.textContent = this.muted ? '🔇' : '🔊';
+    }
+  };
+
+  function buzz(pattern){
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch(e){}
+  }
+
+  /* ================= 렌더 ================= */
+  function atBottom(){ return elChat.scrollHeight - elChat.scrollTop - elChat.clientHeight < 130; }
+  function toBottom(force){
+    if (!force && !atBottom()) return;
+    requestAnimationFrame(function(){ elChat.scrollTop = elChat.scrollHeight; });
+  }
+  function push(node){
+    elChat.appendChild(node);
+    toBottom(true);
+  }
+
+  function makeTime(text){
+    var d = document.createElement('div');
+    d.className = 'daydiv';
+    var s = document.createElement('span');
+    s.textContent = text;
+    d.appendChild(s);
+    return d;
+  }
+
+  function makeSys(text, mono){
+    var d = document.createElement('div');
+    d.className = 'sys' + (mono ? ' mono' : '');
+    d.textContent = text;
+    return d;
+  }
+
+  function makeBig(text){
+    var d = document.createElement('div');
+    d.className = 'sys big';
+    d.textContent = text;
+    return d;
+  }
+
+  function makeHint(text){
+    var d = document.createElement('div');
+    d.className = 'hint';
+    d.textContent = text;
+    return d;
+  }
+
+  function makeStatLine(title, sub, mode){
+    var d = document.createElement('div');
+    d.className = 'statline ' + (mode === 'pc' ? 'pc' : mode === 'off' ? 'off' : 'mobile');
+    var s = document.createElement('span');
+    s.textContent = title;
+    var b = document.createElement('b');
+    b.textContent = sub;
+    d.appendChild(s); d.appendChild(b);
+    return d;
+  }
+
+  function makeThem(text){
+    var row = document.createElement('div');
+    row.className = 'row them';
+    var b = document.createElement('div');
+    b.className = 'bubble them';
+    b.textContent = text;
+    row.appendChild(b);
+    return row;
+  }
+
+  function makeMe(text, unread){
+    var row = document.createElement('div');
+    row.className = 'row me';
+    if (unread !== false) {
+      var u = document.createElement('span');
+      u.className = 'unread';
+      u.textContent = '1';
+      row.appendChild(u);
+      setTimeout(function(){ u.classList.add('gone'); }, 520);
+      setTimeout(function(){ if (u.parentNode) u.parentNode.removeChild(u); }, 1100);
+    }
+    var b = document.createElement('div');
+    b.className = 'bubble me';
+    b.textContent = text;
+    row.appendChild(b);
+    return row;
+  }
+
+  function makeImg(src, cap, mine){
+    var row = document.createElement('div');
+    row.className = 'row ' + (mine ? 'me' : 'them');
+    var b = document.createElement('div');
+    b.className = 'bubble img' + (mine ? ' mine' : '');
+    var ph = document.createElement('div');
+    ph.className = 'ph';
+    var img = document.createElement('img');
+    img.src = src;
+    img.alt = '사진';
+    img.loading = 'eager';
+    ph.appendChild(img);
+    b.appendChild(ph);
+    var c = document.createElement('div');
+    c.className = 'cap';
+    var t = document.createElement('span');
+    t.textContent = cap || '사진';
+    var m = document.createElement('b');
+    m.textContent = '탭해서 크게';
+    c.appendChild(t); c.appendChild(m);
+    b.appendChild(c);
+    b.addEventListener('click', function(){ openModal(src, cap); });
+    row.appendChild(b);
+    return row;
+  }
+
+  function makeProfile(p){
+    var d = document.createElement('div');
+    d.className = 'prof';
+    var top = document.createElement('div');
+    top.className = 'profTop';
+    var av = document.createElement('div');
+    av.className = 'pAv';
+    av.textContent = (p.name || '김').charAt(0);
+    var nm = document.createElement('div');
+    var nb = document.createElement('b');
+    nb.textContent = p.name || '김대리';
+    var ns = document.createElement('span');
+    ns.textContent = p.team || '';
+    nm.appendChild(nb); nm.appendChild(ns);
+    top.appendChild(av); top.appendChild(nm);
+    d.appendChild(top);
+    (p.rows || []).forEach(function(r){
+      var row = document.createElement('div');
+      row.className = 'profRow';
+      var k = document.createElement('span'); k.textContent = r[0];
+      var v = document.createElement('b'); v.textContent = r[1];
+      row.appendChild(k); row.appendChild(v);
+      d.appendChild(row);
+    });
+    return d;
+  }
+
+  function typingRow(){
+    var row = document.createElement('div');
+    row.className = 'row them typing';
+    var b = document.createElement('div');
+    b.className = 'bubble them';
+    b.setAttribute('aria-label', '상대방이 입력 중');
+    for (var i = 0; i < 3; i++) b.appendChild(document.createElement('i'));
+    row.appendChild(b);
+    return row;
+  }
+
+  /* ================= 헤더 ================= */
+  var TOTAL_MIN = 43;
+  function setLeft(min){
+    if (min === undefined || min === null) return;
+    if (min <= 0) { elTrain.textContent = '막차 끊김'; elGauge.style.width = '0%'; elGauge.className = 'low'; return; }
+    elTrain.textContent = '막차까지 ' + min + '분';
+    var pct = Math.max(3, Math.min(100, (min / TOTAL_MIN) * 100));
+    elGauge.style.width = pct + '%';
+    elGauge.className = min <= 15 ? 'low' : '';
+  }
+
+  function applyStatus(mode, announce){
+    var prev = state.status;
+    state.status = mode;
+    elPill.classList.remove('mobile','pc','off');
+    elPill.classList.add(mode === 'pc' ? 'pc' : mode === 'off' ? 'off' : 'mobile');
+    elStatusT.textContent = mode === 'pc' ? '온라인(PC)' : mode === 'off' ? '오프라인' : '온라인(모바일)';
+    elPill.classList.remove('flip');
+    void elPill.offsetWidth;
+    elPill.classList.add('flip');
+    if (announce && mode !== prev){
+      var sub = mode === 'pc' ? '온라인(PC) · 본사 9층' : mode === 'off' ? '오프라인' : '온라인(모바일)';
+      push(makeStatLine('김대리 님의 접속 기기가 변경되었습니다', sub, mode));
+      Sound.statTone(mode);
+      buzz(mode === 'pc' ? [18, 60, 18] : [12]);
+      if (mode === 'pc') Sound.setTension(3); else if (mode === 'mobile') Sound.setTension(2);
+    }
+  }
+
+  function glitchName(){
+    elName.classList.add('glitch');
+    var keep = elName.textContent;
+    setTimeout(function(){ elName.textContent = '알 수 없음'; }, 120);
+    setTimeout(function(){ elName.textContent = keep; elName.classList.remove('glitch'); }, 1400);
+  }
+
+  /* ================= 이미지 모달 ================= */
+  function openModal(src, cap){
+    elModalImg.src = src;
+    elModalCap.textContent = cap || '';
+    elModal.classList.add('show');
+  }
+  function closeModal(){ elModal.classList.remove('show'); }
+  elModal.addEventListener('click', function(e){
+    if (e.target === elModal || e.target === elModalImg || e.target.closest('.mclose')) closeModal();
+  });
+
+  /* ================= 스토리 ================= */
+  var scenes = {
+    s1: {
+      left: 43,
+      steps: [
+        { time: '2026년 12월 17일 목요일 밤 11시 05분' },
+        { sys: '사내 메신저 MOA · 1:1 대화', mono: true },
+        { sys: '30분 전에 먼저 퇴근한 팀 동료 김대리. 9층 사무실에 남은 사람은 나 하나. 막차까지 43분.' },
+        { them: '아직 사무실에 있어?' },
+        { them: '아까 택시 내렸는데, 내일 아침 외근 때 쓸 법인카드를 모니터 밑에 두고 온 것 같아서ㅠ' },
+        { them: '내일 아침 8시 반에 나가야 하는데, 자리에서 확인 한번만 해줄 수 있어?' },
+        { hint: '이름 옆 점은 상대방의 접속 상태입니다' }
+      ],
+      choices: [
+        { t: '네, 아직 있어요. 가서 사진 찍어 보낼게요', next: 's2' },
+        { t: '혹시 누가 가져갔으면 어떡하죠?', next: 's1b' }
+      ]
+    },
+
+    s1b: {
+      left: 43,
+      steps: [
+        { them: '누가 가져가겠어 ㅋㅋ' },
+        { them: '퇴근할 때 내가 모니터 받침대 밑에 뒀으니까 그대로 있을 거야' },
+        { them: '번호 안 보이게 찍어도 되니까 사진 한번만 찍어줘ㅠ' }
+      ],
+      choices: [
+        { t: '네, 지금 가서 확인해 볼게요', next: 's2' }
+      ]
+    },
+
+    s2: {
+      left: 42,
+      steps: [
+        { time: '2026년 12월 17일 목요일 밤 11시 06분' },
+        { sys: '두 줄 뒤 김대리 자리. 모니터는 꺼져 있고, 그 뒤가 탕비실 유리문입니다.' },
+        { sys: '법인카드를 뒤집어 놓고, 플래시로 한 장 찍었습니다.' },
+        { meimg: IMG_DESK, cap: '김대리 자리 · 밤 11시 06분' },
+        { me: '여기 있네요. 번호 안 나오게 뒤집어서 찍었어요.' },
+        { sys: '사진을 보내고, 내 자리 쪽으로 돌아섰습니다.' },
+        { them: '앗 고마워! 진짜 다행이다' },
+        { them: '근데 내 자리 뒤쪽 탕비실 유리문에 비친 거...' },
+        { them: '너 아니지?', pause: 900 },
+        { hint: '사진을 탭하면 크게 볼 수 있어요' }
+      ],
+      choices: [
+        { t: '사진을 확대해서 본다', next: 's3h', flag: 'zoom', act: true },
+        { t: '뒤를 돌아본다', next: 's3b', flag: 'look', act: true },
+        { t: '유리에 뭐가 비쳤는지 묻는다', next: 's3a', flag: 'asked', act: true }
+      ]
+    },
+
+    s3h: {
+      left: 41,
+      steps: [
+        { sys: '사진을 확대해, 유리문 부분만 밝기와 대비를 올렸습니다.' },
+        { meimg: IMG_ZOOM, cap: '유리문 부분 확대 · 대비 최대' },
+        { sys: '내 어깨 뒤, 어둠 속에 서 있는 사람 하나.' },
+        { sys: '사진을 찍을 때, 내 뒤에는 아무도 없었습니다.' },
+        { me: '저 뒤에... 사람 같은 게 찍혔어요.' },
+        { them: '뭐??' },
+        { them: '나도 지금 크게 보고 있는데' },
+        { them: '...저거, 사람 맞지?' }
+      ],
+      next: 's4'
+    },
+
+    s3b: {
+      left: 41,
+      steps: [
+        { sys: '뒤를 돌아봤습니다. 두 줄 뒤, 김대리 자리 의자 등받이만 보입니다.' },
+        { sys: '플래시를 켜고, 탕비실 쪽을 한 장 찍었습니다.' },
+        { meimg: IMG_PANTRY, cap: '탕비실 쪽 · 밤 11시 07분' },
+        { me: '방금 찍어봤는데 아무도 없어요. 잘못 보신 거 아니에요?' },
+        { them: '아니야... 아까 사진엔 분명 너 등 뒤에 서 있었어' },
+        { them: '탕비실 유리문 좀 봐봐. 아까보다 살짝 열려 있지 않아?' },
+        { sys: '사진을 다시 봤습니다. 어둠 속 탕비실 유리문이, 아까보다 조금 열려 있습니다.' },
+        { me: '...어, 진짜 살짝 열려 있네요' },
+        { them: '누가 열어 놓은 거지...' }
+      ],
+      next: 's4'
+    },
+
+    s3a: {
+      left: 41,
+      steps: [
+        { me: '유리에 뭐가 비쳤는데요?' },
+        { them: '너 뒤에' },
+        { them: '누구 서 있는 거 아니야?' },
+        { them: '어두워서 유리문에 비친 건가 본데, 너 등 뒤에 사람 하나 서 있어' },
+        { them: '거기 지금 너밖에 없잖아...' },
+        { sys: '사진을 찍은 곳은 김대리 자리 앞. 유리를 마주 보고 서 있던 건 나 하나뿐입니다.' }
+      ],
+      next: 's4'
+    },
+
+    s4: {
+      left: 39,
+      steps: [
+        { time: '2026년 12월 17일 목요일 밤 11시 09분' },
+        { sys: '등골이 서늘해져, 서둘러 내 자리로 돌아와 가방을 챙겼습니다.' },
+        { stat: 'pc' },
+        { sys: '두 줄 뒤, 꺼져 있던 김대리 모니터에 불이 들어옵니다.' },
+        { them: '어... 잠깐만' },
+        { them: '나 지금 집에서 폰으로 보고 있는데' },
+        { them: '방금 내 폰에 회사 PC에서 로그인됐다고 알림 떴어' },
+        { them: '나 퇴근할 때 컴퓨터 종료 버튼 눌러서 껐거든?' },
+        { stat: 'mobile' },
+        { sys: '방금 켜졌던 김대리 자리 모니터 불빛이 꺼졌습니다.' },
+        { them: '혹시 내 자리 PC 켜져 있어?' },
+        { wait: 800 },
+        { them: '방금 로그인된 거 나 아니야. 거기 누구 있나 봐, 조심해' },
+        { sys: '김대리 자리 모니터는 꺼져 있습니다. 그런데 방금, 그 자리 PC로 김대리 계정이 로그인돼 있었습니다.' }
+      ],
+      choices: [
+        { t: '메신저에서 김대리 접속 기록을 열어 본다', next: 's5_status', flag: 'pcinfo', act: true },
+        { t: '경비실에 전화한다', next: 's5_guard', flag: 'guard', act: true },
+        { t: '김대리 자리로 다시 걸어간다', next: 's5_walk', act: true }
+      ]
+    },
+
+    s5_status: {
+      left: 38,
+      steps: [
+        { sys: '내 자리에서 메신저 앱의 김대리 프로필을 열어 봤습니다.' },
+        { profile: {
+            name: '김대리', team: '디지털마케팅팀',
+            rows: [
+              ['현재 상태', '온라인(모바일)'],
+              ['최근 PC 접속', 'PC-09-14 · 본사 9층'],
+              ['최근 PC 로그인', '23:08:52'],
+              ['동시 로그인 기기', '2대 · PC / 휴대폰']
+            ] } },
+        { sys: 'PC-09-14. 아까 플래시로 비췄을 때, 모니터 옆에 붙어 있던 자산 스티커 번호입니다.' },
+        { sys: '23시 08분 52초. 내가 그 자리를 떠나자마자입니다. 그때 그 PC는 꺼져 있었습니다.' },
+        { sys: '지금은 절전 상태입니다. 그래서 상태 표시가 다시 휴대폰으로 떠 있습니다.' },
+        { sys: '누군가 그 자리에서, 꺼진 PC를 켰다가 다시 껐습니다.' }
+      ],
+      next: 's6'
+    },
+
+    s5_guard: {
+      left: 38,
+      steps: [
+        { sys: '내선 9번을 눌렀습니다. 신호음 끝에, 경비실 목소리가 들렸습니다.' },
+        { sys: '"네, 경비실입니다."' },
+        { sys: '"저기, 9층인데요. 지금 저 혼자 남아 있거든요. 누가 있는 것 같아요."' },
+        { sys: '"9층이요? 아까 10시 순찰 때 혼자 계셨던 분이죠?"' },
+        { sys: '"잠깐만요. 오늘 출입 기록 좀 볼게요."' },
+        { sys: '"…10시 41분에, 9층 문 열린 기록이 한 건 있네요."' },
+        { sys: '"카드 이름이 용역인데, 지난달에 계약 끝난 업체예요."' },
+        { sys: '"그 뒤로 나간 기록은 없어요. 아직 9층에 있는 거예요."' },
+        { sys: '"경찰에 신고하고 같이 올라갈게요. 엘리베이터 홀 CCTV 보이는 데로 나와 계세요."' },
+        { sys: '전화를 끊었습니다. 손바닥이 젖어 있었습니다.' }
+      ],
+      next: 's6'
+    },
+
+    s5_walk: {
+      left: 37,
+      steps: [
+        { time: '2026년 12월 17일 목요일 밤 11시 11분' },
+        { sys: '스탠드를 켜 둔 채, 김대리 자리로 다시 걸었습니다.' },
+        { sys: '모니터는 꺼져 있고, 탕비실 유리문도 어둡습니다.' },
+        { sys: '플래시를 켜고 모니터 밑을 비췄습니다.' },
+        { sys: '법인카드가 없습니다. 내가 뒤집어 놓은 그 자리에, 네모난 먼지 자국만 남아 있습니다.' },
+        { flag: 'missingcard' },
+        { sys: '탕비실 유리문 쪽에서, 플라스틱이 유리에 부딪히는 소리가 났습니다.' }
+      ],
+      choices: [
+        { t: '탕비실 유리문 안쪽을 확인한다', next: 's6bad', act: true, danger: true },
+        { t: '뒤돌아 내 자리로 뛰어간다', next: 's5_walk_back', act: true }
+      ]
+    },
+
+    s5_walk_back: {
+      left: 36,
+      steps: [
+        { sys: '뒤는 돌아보지 않고 내 자리까지 뛰었습니다.' },
+        { sys: '가방을 챙겨 들었습니다. 숨이 목까지 찼습니다.' },
+        { flag: 'ranback' }
+      ],
+      next: 's6'
+    },
+
+    s6: {
+      left: 35,
+      steps: [
+        { time: '2026년 12월 17일 목요일 밤 11시 13분' },
+        { stat: 'pc' },
+        { sys: '멀리, 김대리 자리 모니터에 불이 들어옵니다. 아까는 꺼져 있던 모니터입니다.' },
+        { them: '아직 사무실 있지' },
+        { them: '빨리 가방 챙겨. 막차 끊기겠다' },
+        { wait: 600 },
+        { me: '김대리님, 지금 어디세요?' },
+        { them: '사무실' },
+        { wait: 1100 },
+        { them: '아니 집' },
+        { them: '집이라고. 폰이야' },
+        { sys: '이름 옆 상태 표시는 그대로 온라인(PC)입니다.' },
+        { them: '내일 아침에 카드만 챙겨 주면 돼' },
+        { them: '그냥 나가' }
+      ],
+      choices: [
+        { t: '접속 기록과 사진을 들이대고, 지금 이 층에 누가 있는지 짚는다', next: 's6t', act: true },
+        { t: '경비실과 112에 알리고, 엘리베이터로 1층까지 내려간다', next: 's6s', act: true },
+        { t: '탕비실 유리문 쪽으로 걸어가 안쪽을 확인한다', next: 's6bad', act: true, danger: true }
+      ]
+    },
+
+    s6t: {
+      left: 34,
+      steps: [
+        { me: '김대리님.' },
+        { me: '10시 35분에 퇴근하시면서, 컴퓨터 끄셨잖아요.' },
+        { if: function(s){ return !!s.flags.pcinfo; }, me: '11시 8분 52초에, 김대리님 계정이 이 사무실 PC로 로그인됐어요.' },
+        { if: function(s){ return !s.flags.pcinfo; }, me: '11시 9분쯤, 김대리님 계정이 이 사무실 PC로 로그인돼 있었어요.' },
+        { me: '제가 사진을 찍을 때 그 PC는 꺼져 있었는데, 제가 자리를 떠나자마자 켜졌어요.' },
+        { if: function(s){ return !!s.flags.pcinfo; }, me: '접속 기기 화면도 찍어 뒀어요. PC-09-14, 본사 9층.' },
+        { me: '사진 속 유리문에는, 제 뒤에 서 있는 사람이 찍혀 있어요.' },
+        { me: '유리문에 비치는 건, 유리를 마주 본 사람 등 뒤잖아요. 제 뒤엔 아무도 없었어요.' },
+        { if: function(s){ return !!s.flags.missingcard; }, me: '다시 가 봤을 때, 모니터 밑에 있던 법인카드도 이미 없었어요.' },
+        { if: function(s){ return !!s.flags.guard; }, me: '경비실에서도 확인했어요. 10시 41분에 용역 카드로 9층 문이 열렸대요.' },
+        { me: '지금 제 뒤에, 아니면 저 책상들 사이에 누군가 있어요.' },
+        { me: '그 사람이 지금 김대리님 PC를 켜고, 이 대화를 읽고 있죠.' },
+        { wait: 1500 },
+        { sys: '김대리 자리 쪽에서, 의자가 밀리는 소리가 났습니다.' },
+        { sfx: 'chair' },
+        { sys: '모니터 불빛이 꺼졌습니다.' },
+        { stat: 'mobile' },
+        { wait: 700 },
+        { them: '...' },
+        { them: '어?' },
+        { them: '나 방금 그거 안 보냈어' },
+        { them: '나 지금 집이야. "방금 로그인된 거 나 아니야. 거기 누구 있나 봐, 조심해"까지만 보냈어' },
+        { them: '상태가 자꾸 PC로 바뀌어. 나 폰밖에 없는데' },
+        { sys: '화면 밝기를 낮추고 112 문자 신고를 보냈습니다. 위치는 9층 사무실.' },
+        { sys: '경비실에도 전화를 걸었습니다.' },
+        { sys: '"거기 계세요? 엘리베이터 홀 CCTV 보이는 데로 나오세요. 지금 올라갑니다."' },
+        { wait: 700 },
+        { time: '2026년 12월 17일 목요일 밤 11시 24분', left: 24 },
+        { sys: '경비와 경찰 두 명이 엘리베이터 홀에서 나를 만났고, 함께 1층으로 내려갔습니다. 경찰 두 명이 다시 9층으로 올라가 확인했습니다.' },
+        { sys: '9층에는 사람이 없었습니다. 김대리 자리 PC는 모니터가 꺼진 채, 본체 전원만 들어와 있었고, 본체는 미지근했습니다.' },
+        { sys: '탕비실 유리문은 반쯤 열려 있었고, 안쪽 선반 위에 법인카드가 놓여 있었습니다.' },
+        { sys: '아까 내가 사진을 찍었던 모니터 밑 그 자리에서, 누군가 옮겨 둔 것이었습니다.' },
+        { sys: '비상계단 철문은 닫혀 있었습니다. 그 문은 CCTV가 비추지 않습니다.' },
+        { wait: 800 },
+        { time: '2026년 12월 18일 금요일 새벽 1시 10분', left: 0 },
+        { sys: '김대리에게 전화를 걸었습니다. 목소리가 먼저 터졌습니다. "나 그거 안 보냈어. 진짜야."' },
+        { sys: '사내 IT 담당자가 새벽에 접속 기록을 뽑아 줬습니다.' },
+        { sys: 'PC-09-14 (김대리) · 23:08:52 로그인', mono: true },
+        { sys: '김대리 휴대폰 · 마지막 발송 23:09:41', mono: true },
+        { sys: 'PC-09-14 · 23:13:07 메시지 발송', mono: true },
+        { sys: '김대리가 보낸 마지막 메시지는 23시 9분 "방금 로그인된 거 나 아니야. 거기 누구 있나 봐, 조심해"였습니다. 그 뒤의 답장은 전부 그 자리 PC에서 나갔습니다.' },
+        { sys: '"아직 사무실 있지. 빨리 가방 챙겨." 그 문장도 PC에서 나왔습니다. 사무실에 있던 사람이, 사진에 찍힌 자기 그림자를 확인한 뒤 보낸 말이었습니다.' }
+      ],
+      ending: 2
+    },
+
+    s6s: {
+      left: 34,
+      steps: [
+        { if: function(s){ return !s.flags.ranback; }, sys: '가방을 챙겨 들었습니다. 스탠드는 켜 둔 채로 두었습니다.' },
+        { if: function(s){ return !!s.flags.ranback; }, sys: '스탠드는 켜 둔 채로 두었습니다.' },
+        { sys: '"경비실이요? 9층이에요. 지금 혼자 있는데, 다른 사람이 있는 것 같아요."' },
+        { sys: '경비실은 엘리베이터 홀까지만 나오라고 했습니다. CCTV가 있는 곳은 거기뿐입니다.' },
+        { sys: '걸으면서 112 문자 신고를 보냈습니다. 뒤는 돌아보지 않았습니다.' },
+        { stat: 'mobile' },
+        { sys: '김대리 자리 모니터 불빛이 꺼졌습니다.' },
+        { wait: 500 },
+        { stat: 'pc' },
+        { sys: '엘리베이터를 기다리는 동안, 김대리 계정이 다시 온라인(PC)으로 떴습니다.' },
+        { sys: '김대리 자리 모니터 불빛이 켜졌다가, 2초 만에 꺼졌습니다.' },
+        { stat: 'mobile' },
+        { sfx: 'elev' },
+        { sys: '엘리베이터가 도착했습니다. 안에는 사람이 없습니다.' },
+        { sys: '1층 로비. 경비 데스크 앞에 무전기를 든 남자 한 명이 서 있었습니다.' },
+        { sys: '"아까 전화하신 분이죠? 10시 순찰 때 혼자 계셨는데."' },
+        { wait: 600 },
+        { sys: '잠시 뒤, 경찰 두 명이 로비로 들어왔습니다.' },
+        { time: '2026년 12월 17일 목요일 밤 11시 24분', left: 24 },
+        { sys: '경비 한 명과 경찰 두 명이 엘리베이터를 탔습니다. 나는 로비에 남았습니다.' },
+        { wait: 900 },
+        { sys: '9층에서 내려온 경찰이 말했습니다. "사람은 없었습니다. 다만."' },
+        { sys: '김대리 자리 PC는 모니터가 꺼진 채, 본체 전원만 들어와 있었고, 본체는 미지근했습니다.' },
+        { sys: '탕비실 유리문이 반쯤 열려 있었고, 안쪽 선반 위에 법인카드가 놓여 있었습니다.' },
+        { sys: '아까 내가 사진을 찍었던 모니터 밑 그 자리에서, 누군가 옮겨 둔 것이었습니다.' },
+        { sys: '비상계단 철문은 닫혀 있었고, 불이 꺼져 있었고, CCTV가 없었습니다.' },
+        { wait: 700 },
+        { time: '2026년 12월 18일 금요일 새벽 1시 20분', left: 0 },
+        { sys: '집에 돌아와 김대리에게 전화를 걸었습니다. "나 진짜 집이야. 11시 9분 이후엔 톡 못 봤어."' },
+        { sys: '김대리 사원증은 10시 34분에 9층을 나갔고, 다시 들어온 기록이 없었습니다.' },
+        { sys: '그런데 마지막 메시지는, 분명히 김대리의 이름으로 와 있었습니다.' }
+      ],
+      ending: 1
+    },
+
+    s6bad: {
+      left: 34,
+      steps: [
+        { time: '2026년 12월 17일 목요일 밤 11시 14분' },
+        { sys: '탕비실 쪽으로 걸었습니다. 유리문 너머는 까맣습니다.' },
+        { sys: '문 옆 스위치를 눌렀습니다. 천장등이 켜졌다가, 한 번 깜빡이고 꺼졌습니다.' },
+        { sfx: 'glass' },
+        { sys: '유리문에 내 모습이 비쳤습니다. 손에 든 폰, 흰 셔츠.' },
+        { sys: '그리고 어깨 바로 뒤에, 어둠 속에 서 있는 사람 하나.' },
+        { sys: '뒤를 돌았습니다. 어둠 속이라 아무것도 안 보입니다.' },
+        { sys: '다시 유리문을 봤습니다. 이번엔, 내 어깨 뒤가 아니라 귓가까지 다가와 있습니다.' },
+        { sys: '유리문에 비친 게, 안쪽이 아니라 내 등 뒤라는 걸 그제야 알았습니다.' },
+        { stat: 'pc' },
+        { them: '보고 있잖아' },
+        { wait: 900 },
+        { sys: '목덜미에, 누군가의 숨이 닿았습니다.' },
+        { sfx: 'chair' },
+        { sys: '폰 화면이 꺼졌습니다.' },
+        { wait: 1300 },
+        { time: '2026년 12월 18일 금요일 오전 9시 12분', left: 0 },
+        { sys: '아침 일찍 출근한 팀 동료가, 9층 탕비실 유리문 앞에서 내 폰을 발견했습니다.' },
+        { sys: '마지막 메시지는 오전 9시 11분. 9층 PC에서, 김대리 계정으로 보낸 한 줄이었습니다.' },
+        { them: '출근했어?' },
+        { sys: '김대리는 그날 아침 집에 있었다고 했습니다.' }
+      ],
+      ending: 3
+    }
+  };
+
+  var endings = {
+    1: {
+      tag: 'ENDING 01',
+      badge: '생존 · 탕비실로 가지 않았다',
+      badgeClass: 'b1',
+      short: '탕비실로 가지 않았다',
+      share: '〈밤 11시, 빈 사무실〉 생존 엔딩 「탕비실로 가지 않았다」 떴다;; 야근하는데 퇴근한 동료 계정이 갑자기 온라인(PC)로 떠 있음',
+      sub: '2026.12.17 23:05 → 12.18 01:20',
+      body: [
+        '밤 11시 13분, 경비실에 전화를 걸어 9층에 혼자 남아 있다고 말했다. 경비실 아저씨는 엘리베이터 홀까지만 나오라고 했다. CCTV가 있는 곳은 거기뿐이었다. 걸으면서 112 문자 신고도 보냈다. 가방을 들고, 스탠드를 켜 둔 채, 뒤는 돌아보지 않고 걸었다.',
+        '엘리베이터를 기다리는 동안 김대리 계정이 다시 온라인(PC)으로 떴다. 김대리 자리 쪽에서 모니터 불빛이 켜졌다가 2초 만에 꺼졌다. 상태 표시는 다시 온라인(모바일)로 돌아왔다. 엘리베이터 문이 열렸고, 1층 로비 불빛이 들어왔다. 경비 데스크 앞에 남자 한 명이 서 있었다.',
+        '밤 11시 24분, 경비 한 명과 경찰 두 명이 9층에 올라갔다. 사람은 없었다. 김대리 자리 PC는 모니터가 꺼진 채 본체 전원만 들어와 있었고, 본체는 미지근했다. 탕비실 유리문은 반쯤 열려 있었고, 안쪽 선반 위에 법인카드가 놓여 있었다. 아까 내가 사진을 찍었던 모니터 밑 그 자리에서 누군가 옮겨 둔 것이었다. 비상계단 철문은 닫혀 있었고, 그 문은 CCTV가 비추지 않는다.',
+        '김대리는 그 시간 집에 있었다. 퇴근길 택시에서 법인카드를 못 대서 개인 카드로 결제했고, 그때부터 카드가 없는 걸 알고 있었다. 밤 11시 5분에 나에게 메시지를 보낸 것도 김대리가 맞았다. 하지만 그가 보낸 것은 그때까지였다.',
+        '그 뒤로 김대리의 이름으로 온 메시지는 누가 보낸 걸까. 막차는 놓쳤다. 나는 9층에서 내려오면서 한 번도 뒤를 돌아보지 않았다. 지금도 엘리베이터를 기다릴 때면, 먼저 폰 화면 위쪽의 초록 점을 본다.'
+      ]
+    },
+    2: {
+      tag: 'ENDING 02',
+      badge: '진실 · 온라인(PC)',
+      badgeClass: 'b2',
+      short: '온라인(PC)',
+      share: '〈밤 11시, 빈 사무실〉 진실 엔딩 「온라인(PC)」 떴다;; 나랑 대화하던 그 사람, 퇴근한 동료가 아니었다',
+      sub: '2026.12.17 23:05 → 12.18 01:10',
+      body: [
+        '김대리가 휴대폰으로 보낸 마지막 메시지는 밤 11시 9분의 "방금 로그인된 거 나 아니야. 거기 누구 있나 봐, 조심해"였다. 하지만 11시 8분 52초에 9층 김대리 자리 PC가 켜졌고, 11시 13분부터 온 답장은 전부 사무실에 있던 다른 누군가가 그 PC로 보낸 것이었다. 김대리 본인은 집에서 그 대화를 폰으로 보고 있었다.',
+        '11시 8분 52초. 내가 그 자리를 떠나자마자, 김대리 자리 PC가 켜지고 김대리 계정으로 로그인됐다. 김대리는 폰에 뜬 PC 로그인 알림을 보고 놀라, 거기 나 아니라고 조심하라고 보냈다. 그리고 11시 13분, 그 PC에서 답장이 나갔다. "아직 사무실 있지. 빨리 가방 챙겨." 사무실에 있던 사람이, 사진에 찍힌 자기 그림자를 확인하고 보낸 말이었다.',
+        '사진 속 유리문을 다시 봤다. 내 어깨 뒤, 통로 한가운데, 어둠 속에 서 있는 사람. 그 유리에 비치는 건 유리를 마주 본 사람의 등 뒤다. 사진을 찍을 때 내 뒤에는 아무도 없었다. 그런데 사진에는 있었다.',
+        '112와 경비실에 알렸다. 경찰이 9층에 올라왔을 때 오픈된 책상들 사이에는 아무도 없었다. 김대리 자리 PC는 모니터가 꺼진 채 본체 전원만 들어와 있었고, 본체는 미지근했다. 탕비실 유리문 안쪽 선반 위에서 법인카드가 나왔다. 아까 내가 사진을 찍었던 모니터 밑 그 자리에서 누군가 옮겨 둔 것이었다. 비상계단 철문은 닫혀 있었고, 그 문은 CCTV가 비추지 않는다.',
+        '김대리는 그 밤 집에 있었다. 그가 보낸 마지막 메시지는 "방금 로그인된 거 나 아니야. 거기 누구 있나 봐, 조심해"였다. 그 뒤로 내가 주고받은 대화 상대는, 김대리가 아니었다.',
+        '그 사람은 9층에 어떻게 들어왔고, 왜 내 뒤에 서 있었고, 법인카드를 왜 챙겼을까. 경찰은 9층 출입 기록을 뽑아 보겠다고 했다. 그 기록은 나에게 보여주지 않았다.'
+      ]
+    },
+    3: {
+      tag: 'ENDING 03',
+      badge: '배드 · 유리문 안쪽',
+      badgeClass: 'b3',
+      short: '유리문 안쪽',
+      share: '〈밤 11시, 빈 사무실〉 배드 엔딩 「유리문 안쪽」 떴다;; 탕비실 유리문에 비친 그거, 나 아니지?',
+      sub: '2026.12.17 23:05 → 12.18 09:12',
+      body: [
+        '탕비실로 걸어갔다. 스위치를 누르자 천장등이 켜졌다가 한 번 깜빡이고 꺼졌다. 유리문에 내 모습이 비쳤다. 손에 든 폰, 흰 셔츠, 그리고 어깨 바로 뒤에 서 있는 사람. 어둠 속이라 뒤를 돌아봤을 땐 아무것도 안 보였다. 다시 유리문을 봤을 땐 내 귓가까지 다가와 있었다.',
+        '유리문에 비친 게 안쪽이 아니라 내 등 뒤라는 걸 그제야 알았다. 목덜미에 숨이 닿았고, 폰 화면이 꺼졌다.',
+        '금요일 오전 9시 12분, 아침 일찍 출근한 팀 동료가 9층 탕비실 유리문 앞에서 내 폰을 발견했다. 화면에는 사내 메신저가 열려 있었다. 마지막 메시지는 오전 9시 11분, 9층 PC에서 김대리 계정으로 보낸 한 줄이었다. "출근했어?"',
+        '김대리는 그날 아침 집에 있었다고 경찰에 말했다. 경찰은 그날 밤 11시 41분, 내 사원증으로 9층을 나간 기록을 찾았다. 그 뒤로 내 사원증은 어디에도 찍히지 않았다.',
+        '폰은 아직 증거 보관함에 있다. 가끔 꿈에서 유리문 앞에 선다. 유리에 비친 내 어깨 뒤로, 고개를 숙인 사람이 서 있는 꿈을 꾼다.'
+      ]
+    }
+  };
+
+  /* ================= 스텝 실행 ================= */
+  function rememberLine(who, text){
+    state.lastLines.push({ who: who, text: text });
+    if (state.lastLines.length > 2) state.lastLines.shift();
+  }
+
+  async function runSteps(steps, run){
+    for (var i = 0; i < steps.length; i++){
+      if (run !== running) return false;
+      var st = steps[i];
+
+      if (st.if && !st.if(state)) continue;
+
+      if (st.time !== undefined){
+        push(makeTime(st.time));
+        if (st.left !== undefined) setLeft(st.left);
+        await sleep(520);
+      } else if (st.sys !== undefined){
+        push(makeSys(st.sys, st.mono));
+        rememberLine('시스템', st.sys);
+        await sleep(st.pause || 640);
+      } else if (st.big !== undefined){
+        push(makeBig(st.big));
+        await sleep(st.pause || 1000);
+      } else if (st.hint !== undefined){
+        push(makeHint(st.hint));
+        await sleep(500);
+      } else if (st.profile !== undefined){
+        push(makeProfile(st.profile));
+        await sleep(st.pause || 700);
+      } else if (st.stat !== undefined){
+        applyStatus(st.stat, true);
+        await sleep(st.pause || 820);
+      } else if (st.them !== undefined){
+        await showTyping(st.them, run);
+        if (run !== running) return false;
+        push(makeThem(st.them));
+        rememberLine('김대리', st.them);
+        Sound.blip();
+        buzz(16);
+        await sleep(st.pause || 420);
+      } else if (st.me !== undefined){
+        push(makeMe(st.me, st.unread));
+        rememberLine('나', st.me);
+        await sleep(st.pause || 520);
+      } else if (st.meimg !== undefined){
+        push(makeImg(st.meimg, st.cap, true));
+        Sound.blip();
+        await sleep(st.pause || 780);
+      } else if (st.sfx !== undefined){
+        playSfx(st.sfx);
+        await sleep(st.pause || 420);
+      } else if (st.glitch){
+        glitchName();
+        await sleep(600);
+      } else if (st.flag){
+        state.flags[st.flag] = true;
+        await sleep(60);
+      } else if (st.wait !== undefined){
+        await sleep(st.wait);
+      }
+    }
+    return true;
+  }
+
+  function playSfx(kind){
+    if (kind === 'chair'){ Sound.scratch(); buzz([14, 70, 14]); }
+    else if (kind === 'glass'){ Sound.handle(); buzz([22, 120, 22]); }
+    else if (kind === 'elev'){ Sound.ding(); }
+  }
+
+  function shake(){
+    elPhone.classList.remove('shake');
+    void elPhone.offsetWidth;
+    elPhone.classList.add('shake');
+    setTimeout(function(){ elPhone.classList.remove('shake'); }, 600);
+  }
+
+  async function showTyping(text, run){
+    var row = typingRow();
+    elChat.appendChild(row);
+    toBottom();
+    var dur = text ? Math.min(1600, Math.max(780, text.length * 42)) : 900;
+    await sleep(dur);
+    if (row.parentNode) row.parentNode.removeChild(row);
+  }
+
+  /* ================= 장면 ================= */
+  function playScene(id){
+    var run = ++running;
+    fast = false;
+    var sc = scenes[id];
+    if (!sc) return;
+    state.scene = id;
+    if (sc.left !== undefined) setLeft(sc.left);
+    runSteps(sc.steps || [], run).then(function(ok){
+      if (!ok || run !== running) return;
+      if (sc.ending){
+        showEndingPrompt(sc.ending, run);
+        return;
+      }
+      if (sc.next){ playScene(sc.next); return; }
+      showChoices(sc.choices || [], run);
+    });
+  }
+
+  function showChoices(list, run){
+    elChoices.innerHTML = '';
+    var visible = list.filter(function(c){ return !c.if || c.if(state); });
+    if (!visible.length) return;
+    var lab = document.createElement('div');
+    lab.className = 'choiceLabel';
+    lab.textContent = '선택';
+    elChoices.appendChild(lab);
+    visible.forEach(function(c, i){
+      var b = document.createElement('button');
+      b.className = 'choice' + (c.danger ? ' danger' : '');
+      b.type = 'button';
+      b.style.animationDelay = (i * 55) + 'ms';
+      var label = document.createElement('span');
+      label.textContent = c.t;
+      var chev = document.createElement('span');
+      chev.className = 'chev';
+      chev.textContent = '›';
+      b.appendChild(label);
+      b.appendChild(chev);
+      b.addEventListener('click', function(){
+        if (run !== running) return;
+        if (c.flag) state.flags[c.flag] = true;
+        elChoices.innerHTML = '';
+        if (!c.act){
+          elChat.appendChild(makeMe(c.t, true));
+          toBottom(true);
+          Sound.blip();
+          buzz(10);
+        }
+        sleep(c.act ? 260 : 560).then(function(){ if (run === running) playScene(c.next); });
+      });
+      elChoices.appendChild(b);
+    });
+    // 선택지 패널이 열리며 채팅 영역이 줄어도 마지막 대사가 가리지 않도록 맨 아래로 내림
+    toBottom(true);
+  }
+
+  function showEndingPrompt(endingNo, run){
+    elChoices.innerHTML = '';
+    var b = document.createElement('button');
+    b.className = 'choice';
+    b.type = 'button';
+    var label = document.createElement('span');
+    label.textContent = '결말 확인하기';
+    var chev = document.createElement('span');
+    chev.className = 'chev';
+    chev.textContent = '›';
+    b.appendChild(label);
+    b.appendChild(chev);
+    b.addEventListener('click', function(){
+      if (run !== running) return;
+      elChoices.innerHTML = '';
+      showEnding(endingNo);
+    });
+    elChoices.appendChild(b);
+    toBottom(true);
+  }
+
+  /* ================= 엔딩 ================= */
+  var KEYS = { 1: 'office2300_ending_1', 2: 'office2300_ending_2', 3: 'office2300_ending_3' };
+  var currentEnding = 0;
+  var copyResetTimer = null;
+  var toastTimer = null;
+
+  function showToast(msg){
+    var t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 1800);
+  }
+
+  function resetCopyBtn(){
+    var btn = document.getElementById('copyBtn');
+    if (!btn) return;
+    clearTimeout(copyResetTimer);
+    btn.classList.remove('copied');
+    btn.textContent = '결과 문구 복사';
+  }
+
+  function shareText(n){
+    var e = endings[n];
+    if (!e) return '';
+    return GAME_URL ? (e.share + ' ' + GAME_URL) : e.share;
+  }
+
+  function updateShareLinks(n){
+    var links = document.querySelectorAll('.shareBtn.x');
+    for (var i = 0; i < links.length; i++){
+      var cur = links[i].getAttribute('data-ending') === String(n);
+      links[i].hidden = !cur;
+      if (cur) links[i].href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText(n));
+    }
+    resetCopyBtn();
+  }
+
+  function copyShareText(text){
+    var btn = document.getElementById('copyBtn');
+    function done(ok){
+      if (!ok){
+        openCopySheet(text);
+        return;
+      }
+      showToast('복사됨!');
+      if (!btn) return;
+      btn.classList.add('copied');
+      btn.textContent = '복사됨!';
+      clearTimeout(copyResetTimer);
+      copyResetTimer = setTimeout(function(){
+        btn.classList.remove('copied');
+        btn.textContent = '결과 문구 복사';
+      }, 1800);
+    }
+    function fallback(){
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch(e){ ok = false; }
+        document.body.removeChild(ta);
+        done(!!ok);
+      } catch(e){ done(false); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function openCopySheet(text){
+    var sheet = document.getElementById('copySheet');
+    var ta = document.getElementById('copyText');
+    if (!sheet || !ta) return;
+    ta.value = text;
+    sheet.classList.add('show');
+    try { ta.focus(); ta.select(); } catch(e){}
+  }
+
+  function closeCopySheet(){
+    var sheet = document.getElementById('copySheet');
+    if (sheet) sheet.classList.remove('show');
+  }
+
+  function hasEnding(n){
+    try { return !!localStorage.getItem(KEYS[n]); } catch(e){ return false; }
+  }
+  function saveEnding(n){
+    try { localStorage.setItem(KEYS[n], '2026-12-17T23:05'); } catch(e){}
+  }
+  function countEndings(){
+    var c = 0;
+    for (var n = 1; n <= 3; n++) if (hasEnding(n)) c++;
+    return c;
+  }
+
+  function renderCodex(container, current, compact){
+    container.innerHTML = '';
+    for (var n = 1; n <= 3; n++){
+      var got = hasEnding(n);
+      var row = document.createElement('div');
+      if (compact){
+        row.className = 'slot' + (got ? ' got' : '');
+        row.textContent = got ? ('ENDING 0' + n) : '· · ·';
+        container.appendChild(row);
+      } else {
+        row.className = 'slotRow' + (got ? ' got' : '') + (n === current ? ' cur' : '');
+        var num = document.createElement('span');
+        num.className = 'num';
+        num.textContent = '0' + n;
+        var txt = document.createElement('span');
+        txt.textContent = got ? endings[n].short + ' · ' + endings[n].badge.split(' · ')[0] : '??? · 아직 보지 못한 결말';
+        row.appendChild(num); row.appendChild(txt);
+        container.appendChild(row);
+      }
+    }
+  }
+
+  function showEnding(n){
+    var e = endings[n];
+    currentEnding = n;
+    updateShareLinks(n);
+    var tt = document.getElementById('toast');
+    if (tt) tt.classList.remove('show');
+    closeCopySheet();
+    saveEnding(n);
+    document.getElementById('endTag').textContent = e.tag;
+    var badge = document.getElementById('endBadge');
+    badge.textContent = e.badge;
+    badge.className = 'endBadge ' + e.badgeClass;
+    document.getElementById('endTitle').textContent = e.short;
+    document.getElementById('endSub').textContent = e.sub;
+    document.getElementById('endBody').textContent = Array.isArray(e.body) ? e.body.join('\n\n') : e.body;
+    renderCodex(document.getElementById('codexRow'), n, false);
+    document.getElementById('codexCount').textContent = countEndings() + ' / 3';
+    elEnding.classList.add('show');
+    elEnding.scrollTop = 0;
+    Sound.boom(n);
+    buzz([80, 60, 80, 60, 160]);
+    elChoices.innerHTML = '';
+  }
+
+  function renderTitleCodex(){
+    var box = document.getElementById('titleCodex');
+    box.innerHTML = '';
+    for (var n = 1; n <= 3; n++){
+      var got = hasEnding(n);
+      var d = document.createElement('div');
+      d.className = 'slot' + (got ? ' got' : '');
+      d.textContent = got ? ('ENDING 0' + n) : '· · ·';
+      box.appendChild(d);
+    }
+  }
+
+  /* ================= 시작 / 재시작 ================= */
+  function resetStory(){
+    running++;
+    elChat.innerHTML = '';
+    elChoices.innerHTML = '';
+    state = { flags: {}, status: 'mobile', scene: null, lastLines: [] };
+    fast = false;
+    elName.textContent = '김대리';
+    elName.classList.remove('glitch');
+    elPill.classList.remove('mobile','pc','off','flip');
+    elPill.classList.add('mobile');
+    elStatusT.textContent = '온라인(모바일)';
+    setLeft(TOTAL_MIN);
+    Sound.setTension(1);
+  }
+
+  function startStory(){
+    resetStory();
+    elTitle.style.opacity = '0';
+    elTitle.style.visibility = 'hidden';
+    elEnding.classList.remove('show');
+    closeCopySheet();
+    playScene('s1');
+  }
+
+  document.getElementById('startBtn').addEventListener('click', function(){
+    Sound.init();
+    startStory();
+  });
+
+  document.getElementById('againBtn').addEventListener('click', function(){
+    Sound.init();
+    elEnding.classList.remove('show');
+    startStory();
+  });
+
+  document.getElementById('toTitleBtn').addEventListener('click', function(){
+    elEnding.classList.remove('show');
+    resetStory();
+    renderTitleCodex();
+    elTitle.style.opacity = '1';
+    elTitle.style.visibility = 'visible';
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    var e = endings[currentEnding];
+    if (e && e.share) copyShareText(shareText(currentEnding));
+  });
+  document.getElementById('copySheetClose').addEventListener('click', closeCopySheet);
+  document.getElementById('copySheet').addEventListener('click', function(e){
+    if (e.target === this) closeCopySheet();
+  });
+
+  /* 대화 닫기 확인 */
+  document.getElementById('backBtn').addEventListener('click', function(){
+    elConfirm.classList.add('show');
+  });
+  document.getElementById('cfCancel').addEventListener('click', function(){
+    elConfirm.classList.remove('show');
+  });
+  document.getElementById('cfOk').addEventListener('click', function(){
+    elConfirm.classList.remove('show');
+    resetStory();
+    renderTitleCodex();
+    elTitle.style.opacity = '1';
+    elTitle.style.visibility = 'visible';
+  });
+  elConfirm.addEventListener('click', function(e){
+    if (e.target === elConfirm) elConfirm.classList.remove('show');
+  });
+
+  /* 음소거 */
+  elMute.addEventListener('click', function(){
+    Sound.init();
+    Sound.toggleMute();
+  });
+
+  /* 탭하면 빨리감기 */
+  elChat.addEventListener('click', function(){ fast = true; });
+  elChoices.addEventListener('click', function(e){
+    if (!e.target.closest('.choice')) fast = true;
+  });
+
+  /* ================= 검수 피드백 (REVIEW_MODE) ================= */
+  var QA_KEY = 'office2300_qa_notes';
+  var elQaBtn    = document.getElementById('qaBtn');
+  var elQaSheet  = document.getElementById('qaSheet');
+  var elQaScene  = document.getElementById('qaScene');
+  var elQaStatus = document.getElementById('qaStatus');
+  var elQaLines  = document.getElementById('qaLastLines');
+  var elQaTags   = document.getElementById('qaTags');
+  var elQaMemo   = document.getElementById('qaMemo');
+  var elQaSave   = document.getElementById('qaSave');
+  var elQaMsg    = document.getElementById('qaMsg');
+  var elQaPrompt = document.getElementById('qaPromptLink');
+  var elQaSaved  = document.getElementById('qaSaved');
+  var qaDraft = null;
+
+  function qaStatusLabel(mode){
+    return mode === 'pc' ? '온라인(PC)' : mode === 'off' ? '오프라인' : '온라인(모바일)';
+  }
+
+  function qaReadNotes(){
+    try {
+      var raw = localStorage.getItem(QA_KEY);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch(e){ return []; }
+  }
+
+  function qaSelectedTags(){
+    var out = [];
+    var bs = elQaTags.querySelectorAll('.qaTag');
+    for (var i = 0; i < bs.length; i++){
+      if (bs[i].getAttribute('aria-pressed') === 'true') out.push(bs[i].getAttribute('data-tag'));
+    }
+    return out;
+  }
+
+  function qaResetTags(){
+    var bs = elQaTags.querySelectorAll('.qaTag');
+    for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', 'false');
+  }
+
+  function qaRenderSaved(){
+    var notes = qaReadNotes();
+    elQaSaved.innerHTML = '';
+    if (!notes.length){
+      elQaPrompt.classList.remove('on');
+      var empty = document.createElement('div');
+      empty.className = 'qaEmpty';
+      empty.textContent = '아직 저장된 검수 기록이 없습니다.';
+      elQaSaved.appendChild(empty);
+      return;
+    }
+    elQaPrompt.classList.add('on');
+    var head = document.createElement('div');
+    head.className = 'qaSavedHead';
+    head.textContent = '저장된 검수 기록 ' + notes.length + '건 (최근 4건)';
+    elQaSaved.appendChild(head);
+    notes.slice(-4).reverse().forEach(function(n){
+      var item = document.createElement('div');
+      item.className = 'qaNote';
+      var meta = document.createElement('b');
+      var t = '';
+      try { t = new Date(n.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }); } catch(e){ t = ''; }
+      meta.textContent = (n.scene || '?') + ' · ' + qaStatusLabel(n.status) + (t ? ' · ' + t : '');
+      var tags = document.createElement('span');
+      tags.className = 'qaNoteTags';
+      tags.textContent = (n.tags && n.tags.length ? n.tags.join(' / ') : '태그 없음') + (n.memo ? ' · ' + n.memo : '');
+      item.appendChild(meta); item.appendChild(tags);
+      elQaSaved.appendChild(item);
+    });
+  }
+
+  function qaOpen(){
+    if (!REVIEW_MODE || !elQaSheet) return;
+    qaDraft = {
+      scene: state.scene || 'title',
+      status: state.status || 'mobile',
+      lastLines: (state.lastLines || []).slice(-2).map(function(l){ return { who: l.who, text: l.text }; })
+    };
+    elQaScene.textContent = qaDraft.scene;
+    elQaStatus.textContent = qaStatusLabel(qaDraft.status);
+    elQaLines.innerHTML = '';
+    if (!qaDraft.lastLines.length){
+      var none = document.createElement('div');
+      none.className = 'qaLineEmpty';
+      none.textContent = '표시된 대사가 없습니다.';
+      elQaLines.appendChild(none);
+    } else {
+      qaDraft.lastLines.forEach(function(l){
+        var d = document.createElement('div');
+        d.className = 'qaLine';
+        var w = document.createElement('span');
+        w.textContent = l.who;
+        d.appendChild(w);
+        d.appendChild(document.createTextNode(l.text));
+        elQaLines.appendChild(d);
+      });
+    }
+    qaResetTags();
+    elQaMemo.value = '';
+    elQaMsg.textContent = '';
+    elQaMsg.className = 'qaMsg';
+    qaRenderSaved();
+    elQaSheet.classList.add('show');
+  }
+
+  function qaClose(){
+    if (elQaSheet) elQaSheet.classList.remove('show');
+  }
+
+  function qaSaveNote(){
+    if (!qaDraft) return;
+    var tags = qaSelectedTags();
+    var memo = (elQaMemo.value || '').trim();
+    if (!tags.length && !memo){
+      elQaMsg.textContent = '태그를 하나 고르거나 메모를 적어 주세요.';
+      elQaMsg.className = 'qaMsg warn';
+      return;
+    }
+    var notes = qaReadNotes();
+    notes.push({
+      id: 'qa_' + Date.now(),
+      at: new Date().toISOString(),
+      scene: qaDraft.scene,
+      status: qaDraft.status,
+      lastLines: qaDraft.lastLines,
+      tags: tags,
+      memo: memo
+    });
+    try {
+      localStorage.setItem(QA_KEY, JSON.stringify(notes));
+    } catch(e){
+      elQaMsg.textContent = '저장하지 못했습니다.';
+      elQaMsg.className = 'qaMsg warn';
+      return;
+    }
+    elQaMsg.textContent = '저장됨 · 누적 ' + notes.length + '건';
+    elQaMsg.className = 'qaMsg ok';
+    elQaMemo.value = '';
+    qaResetTags();
+    qaRenderSaved();
+    elQaPrompt.classList.add('on', 'flash');
+    setTimeout(function(){ elQaPrompt.classList.remove('flash'); }, 1000);
+  }
+
+  if (elQaBtn){
+    if (!REVIEW_MODE){
+      elQaBtn.hidden = true;
+    } else {
+      elQaBtn.addEventListener('click', qaOpen);
+    }
+  }
+  if (elQaSheet){
+    elQaSheet.addEventListener('click', function(e){ if (e.target === elQaSheet) qaClose(); });
+    document.getElementById('qaClose').addEventListener('click', qaClose);
+    elQaSave.addEventListener('click', qaSaveNote);
+    elQaTags.addEventListener('click', function(e){
+      var b = e.target.closest('.qaTag');
+      if (!b) return;
+      var on = b.getAttribute('aria-pressed') === 'true';
+      b.setAttribute('aria-pressed', on ? 'false' : 'true');
+    });
+  }
+
+  /* 초기화 */
+  renderTitleCodex();
+  applyStatus('mobile', false);
+  setLeft(TOTAL_MIN);
+
+})();
+</script>
+</body>
+</html>
